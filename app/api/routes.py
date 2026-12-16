@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
 from app.api.organizer_adapter import format_response, parse_request
 from app.models import ChatRequest, ChatResponse
+from app.security import RateLimitError
 
 
 router = APIRouter()
@@ -18,20 +19,27 @@ def _service(request: Request):
 
 
 @router.post("/v1/chat", response_model=ChatResponse)
-def chat(req: ChatRequest, request: Request) -> ChatResponse:
+def chat(req: ChatRequest, request: Request, response: Response) -> ChatResponse:
     service = _service(request)
     metrics = request.app.state.metrics
     metrics["requests"] += 1
+    started = time.perf_counter()
     try:
         result = service.handle(req.session_id, req.message)
     except ValueError as exc:
         metrics["errors"] += 1
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RateLimitError as exc:
+        metrics["errors"] += 1
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except Exception as exc:
         metrics["errors"] += 1
         raise HTTPException(status_code=500, detail="internal error") from exc
+    metrics["latency_ms_sum"] += (time.perf_counter() - started) * 1000
+    metrics["verdicts"][result.verdict] = metrics["verdicts"].get(result.verdict, 0) + 1
     if result.verdict == "risk_refusal":
         metrics["risk_refusals"] += 1
+    response.headers["X-Trace-Id"] = result.trace_id
     return result
 
 
@@ -41,11 +49,17 @@ def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
     service = _service(request)
     metrics = request.app.state.metrics
     metrics["requests"] += 1
+    started = time.perf_counter()
     try:
         result = service.handle(req.session_id, req.message)
     except ValueError as exc:
         metrics["errors"] += 1
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RateLimitError as exc:
+        metrics["errors"] += 1
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    metrics["latency_ms_sum"] += (time.perf_counter() - started) * 1000
+    metrics["verdicts"][result.verdict] = metrics["verdicts"].get(result.verdict, 0) + 1
     if result.verdict == "risk_refusal":
         metrics["risk_refusals"] += 1
 
@@ -71,7 +85,7 @@ def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
     return StreamingResponse(
         generate(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "X-Trace-Id": result.trace_id},
     )
 
 
@@ -86,12 +100,18 @@ def organizer_chat(payload: dict, request: Request) -> dict:
     service = _service(request)
     metrics = request.app.state.metrics
     metrics["requests"] += 1
+    started = time.perf_counter()
     try:
         session_id, message = parse_request(payload)
         result = service.handle(session_id, message)
     except ValueError as exc:
         metrics["errors"] += 1
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RateLimitError as exc:
+        metrics["errors"] += 1
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    metrics["latency_ms_sum"] += (time.perf_counter() - started) * 1000
+    metrics["verdicts"][result.verdict] = metrics["verdicts"].get(result.verdict, 0) + 1
     if result.verdict == "risk_refusal":
         metrics["risk_refusals"] += 1
     return format_response(result)

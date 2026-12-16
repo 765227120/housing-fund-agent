@@ -6,6 +6,8 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from app.security import redact_pii
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -15,7 +17,7 @@ def _iso(dt: datetime) -> str:
     return dt.isoformat()
 
 
-EMPTY_STATE = {"slots": {}, "last_verdict": None, "last_intent": None, "pending_slots": [], "pending_intent": None}
+EMPTY_STATE = {"slots": {}, "last_verdict": None, "last_intent": None, "pending_slots": [], "pending_intent": None, "unknown_slots": []}
 
 
 class SessionStore:
@@ -98,7 +100,7 @@ class SessionStore:
         with self._lock, self.conn:
             self.conn.execute(
                 "INSERT INTO messages(session_id, role, content, trace_json, created_at) VALUES(?,?,?,?,?)",
-                (session_id, role, content, json.dumps(trace or {}, ensure_ascii=False), _iso(_now())),
+                (session_id, role, redact_pii(content), json.dumps(trace or {}, ensure_ascii=False), _iso(_now())),
             )
 
     def reset(self, session_id: str) -> None:

@@ -33,3 +33,16 @@ def test_chat_stream_api():
             body = "".join(resp.iter_text())
             assert "event: done" in body
             assert "event: delta" in body
+
+
+def test_version_and_trace_header():
+    with TestClient(app) as client:
+        version = client.get("/v1/version")
+        assert version.status_code == 200
+        assert "version" in version.json()
+        resp = client.post(
+            "/v1/chat",
+            json={"session_id": "test-trace", "message": "你能做什么？"},
+        )
+        assert resp.status_code == 200
+        assert resp.headers.get("x-trace-id")

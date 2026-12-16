@@ -11,12 +11,16 @@ from app.dialog.intent import detect_intent
 from app.dialog.slots import (
     answer_pending,
     extract_slots,
+    is_unknown_answer,
     merge_slots,
     missing_key_slots,
     slot_value,
 )
 from app.generate.composer import Composer
 from app.generate.templates import (
+    render_amount_boundary,
+    render_conditional_unknown,
+    render_help,
     render_need_more_info,
     render_other,
     render_procedure,
@@ -27,6 +31,7 @@ from app.generate.validator import validate
 from app.llm.client import LLMClient
 from app.models import ChatResponse, Citation, RuleResult
 from app.rag.retriever import Retriever
+from app.security import RateLimitError, RateLimiter
 from app.rules.engine import RuleEngine
 from app.store.facts import FactStore
 from app.store.session import SessionStore
@@ -92,14 +97,38 @@ class ChatService:
         self.sessions = SessionStore(db_path or settings.db_path, settings.session_ttl_hours)
         self.composer = Composer()
         self.llm = LLMClient()
-        self._idempotency: OrderedDict[tuple[str, str], tuple[float, ChatResponse]] = OrderedDict()
+        self._last_requests: dict[str, tuple[str, float, ChatResponse]] = {}
         self._idempotency_ttl = 60.0
         self._idempotency_max = 1000
+        self.rate_limiter = RateLimiter(limit=settings.rate_limit_per_min, window_seconds=60)
+
+    def _faq_ids(self, message: str) -> list[str]:
+        if "注销" in message:
+            return ["SAMPLE-FAQ-CANCEL"]
+        if "封存" in message:
+            return ["SAMPLE-FAQ-SEALED"]
+        if "结息" in message or "利息" in message:
+            return ["SAMPLE-FAQ-INTEREST"]
+        if "养老金" in message:
+            return ["SAMPLE-FAQ-FUND-VS-PENSION"]
+        if "离职" in message:
+            return ["SAMPLE-FAQ-RETIRE-VS-RESIGN"]
+        return []
+
+    def _facts_for_region(self, region: str | None, topics: set[str] | None = None) -> tuple[list[dict], list[Citation]]:
+        ids = ["NAT-RETIRE-001", "NAT-LOAN-001", "NAT-ACCOUNT-001", "NAT-CHANNEL-001"]
+        if region:
+            for fact in self.facts.all():
+                if fact.get("region") == region and (not topics or fact.get("topic") in topics):
+                    ids.append(fact["fact_id"])
+        ids = list(dict.fromkeys(ids))
+        facts = [f for f in (self.facts.get(fid) for fid in ids) if f]
+        return facts, self.facts.citations(ids)
 
     def reset(self, session_id: str) -> None:
         self.sessions.reset(session_id)
-        for key in [k for k in self._idempotency if k[0] == session_id]:
-            self._idempotency.pop(key, None)
+        self._last_requests.pop(session_id, None)
+        self.rate_limiter.reset(session_id)
 
     def _finish(
         self,
@@ -116,6 +145,9 @@ class ChatService:
         if verdict == "need_more_info":
             state["pending_slots"] = trace.get("missing_slots", [])
             state["pending_intent"] = intent
+        elif verdict in {"chitchat", "help", "other"}:
+            # Keep a pending slot question across "好的/谢谢/你能做什么" style turns.
+            pass
         else:
             state["pending_slots"] = []
             state["pending_intent"] = None
@@ -135,21 +167,24 @@ class ChatService:
         message = (message or "").strip()[: settings.max_input_chars]
         if not message:
             raise ValueError("message is empty")
-        key = (session_id, hashlib.sha256(message.encode("utf-8")).hexdigest())
-        cached = self._idempotency.get(key)
-        if cached and time.time() - cached[0] <= self._idempotency_ttl:
-            return cached[1]
+        message_hash = hashlib.sha256(message.encode("utf-8")).hexdigest()
+        last = self._last_requests.get(session_id)
+        if last and last[0] == message_hash and time.time() - last[1] <= self._idempotency_ttl:
+            return last[2]
+        if not self.rate_limiter.allow(session_id):
+            raise RateLimitError("rate limit exceeded; try again later")
         result = self._handle(session_id, message)
-        self._idempotency[key] = (time.time(), result)
-        self._idempotency.move_to_end(key)
-        while len(self._idempotency) > self._idempotency_max:
-            self._idempotency.popitem(last=False)
+        self._last_requests[session_id] = (message_hash, time.time(), result)
+        if len(self._last_requests) > self._idempotency_max:
+            oldest = min(self._last_requests, key=lambda k: self._last_requests[k][1])
+            self._last_requests.pop(oldest, None)
         return result
 
     def _handle(self, session_id: str, message: str) -> ChatResponse:
         trace_id = uuid.uuid4().hex
         state = self.sessions.get_or_create(session_id)
         state.setdefault("slots", {})
+        state.setdefault("unknown_slots", [])
         state["turn"] = int(state.get("turn", 0)) + 1
         turn = state["turn"]
         self.sessions.append(session_id, "user", message, {"trace_id": trace_id})
@@ -169,6 +204,16 @@ class ChatService:
             reply = self.composer.compose(intent, RuleResult(verdict="chitchat"), [], [], state["slots"], message)
             return self._finish(session_id, state, intent, "chitchat", reply, [], trace)
 
+        if intent == "help":
+            reply = render_help()
+            return self._finish(session_id, state, intent, "help", reply, [], trace)
+
+        if intent == "amount_query":
+            region = slot_value(state["slots"], "city")
+            facts, citations = self._facts_for_region(region, {"channel"})
+            reply = render_amount_boundary(state["slots"], citations)
+            return self._finish(session_id, state, intent, "amount_query", reply, citations, trace)
+
         # Deterministic extraction first; optional LLM only fills gaps.
         pending_slots = state.get("pending_slots", [])
         updates = extract_slots(message, state["slots"], turn)
@@ -182,15 +227,33 @@ class ChatService:
         slots = merge_slots(state["slots"], updates)
         state["slots"] = slots
         trace["slots"] = slots
+        if updates:
+            state["unknown_slots"] = [s for s in state.get("unknown_slots", []) if s not in updates]
         region = slot_value(slots, "city")
+
+        if pending_slots and is_unknown_answer(message):
+            unknown = list(dict.fromkeys(state.get("unknown_slots", []) + pending_slots))
+            state["unknown_slots"] = unknown
+            facts, citations = self._facts_for_region(region)
+            reply = render_conditional_unknown(pending_slots, slots, facts, citations)
+            conditional_intent = state.get("pending_intent") or "eligibility_check"
+            return self._finish(session_id, state, conditional_intent, "conditional", reply, citations, trace)
 
         # Continue the pending flow only when the user actually adds a condition
         # or answers the slot question. Unrelated messages must not reuse old slots.
-        if intent == "other" and (updates or (pending_slots and _looks_like_answer(message))):
+        if updates and set(updates) <= {"applicant", "channel_pref"} and intent in {"other", "special_case"}:
+            intent = "procedure_guide"
+            trace["intent"] = intent
+        elif intent == "other" and (updates or (pending_slots and _looks_like_answer(message))):
             intent = state.get("pending_intent") or "eligibility_check"
             trace["intent"] = intent
 
         if intent in {"eligibility_check", "special_case"}:
+            unresolved = [s for s in state.get("unknown_slots", []) if s in {"retirement_status", "loan_status", "account_status"}]
+            if unresolved:
+                facts, citations = self._facts_for_region(region)
+                reply = render_conditional_unknown(unresolved, slots, facts, citations)
+                return self._finish(session_id, state, intent, "conditional", reply, citations, trace)
             if not region:
                 missing = missing_key_slots(slots)
                 reply = render_need_more_info(missing or ["city"], slots)
@@ -242,8 +305,14 @@ class ChatService:
             return self._finish(session_id, state, intent, "procedure_guide", reply, citations, trace)
 
         if intent == "rule_explain":
-            retrieved = self.retriever.search(message, region, settings.top_k)
-            keywords = [k for k in ["退休", "离职", "贷款", "冻结", "封存", "材料", "渠道", "异地", "代办"] if k in message]
+            faq_ids = self._faq_ids(message)
+            if faq_ids:
+                fact_objs = [f for f in (self.facts.get(fid) for fid in faq_ids) if f]
+                citations = self.facts.citations(faq_ids)
+                reply = render_rule_explain(fact_objs, citations)
+                return self._finish(session_id, state, intent, "rule_explain", reply, citations, trace)
+            retrieved = self.retriever.search(message, region, max(settings.top_k, 8))
+            keywords = [k for k in ["退休", "离职", "贷款", "冻结", "封存", "材料", "渠道", "异地", "代办", "养老金", "公积金", "注销", "结息", "利息", "金额", "额度"] if k in message]
             if keywords:
                 filtered = [
                     c for c in retrieved

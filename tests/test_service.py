@@ -96,3 +96,45 @@ def test_pending_procedure_city():
         assert "材料" in second.reply
     finally:
         service.close()
+
+
+def test_amount_and_help():
+    service = _service()
+    try:
+        assert service.handle("s8", "北京退休公积金能取多少？").verdict == "amount_query"
+        assert service.handle("s9", "你能做什么？").verdict == "help"
+    finally:
+        service.close()
+
+
+def test_unknown_then_new_slots_recompute():
+    service = _service()
+    try:
+        assert service.handle("s10", "我在北京，退休了，能取吗？").verdict == "need_more_info"
+        assert service.handle("s10", "不清楚").verdict == "conditional"
+        assert service.handle("s10", "能取吗？").verdict == "conditional"
+        assert service.handle("s10", "没有贷款，账户正常").verdict == "eligible"
+        # Same question after new slots must not hit the old conditional cache.
+        assert service.handle("s10", "能取吗？").verdict == "eligible"
+    finally:
+        service.close()
+
+
+def test_topic_switch_to_procedure():
+    service = _service()
+    try:
+        service.handle("s11", "我在北京，退休了，没贷款，账户正常，能取吗？")
+        assert service.handle("s11", "我是代办").state["last_intent"] == "procedure_guide"
+        assert service.handle("s11", "人在外地").state["last_intent"] == "procedure_guide"
+    finally:
+        service.close()
+
+
+def test_pending_survives_chitchat():
+    service = _service()
+    try:
+        assert service.handle("s12", "我在北京，退休了").verdict == "need_more_info"
+        assert service.handle("s12", "谢谢").verdict == "chitchat"
+        assert service.handle("s12", "没有贷款，账户正常").verdict == "eligible"
+    finally:
+        service.close()

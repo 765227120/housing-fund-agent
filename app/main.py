@@ -12,7 +12,7 @@ from app.service import ChatService
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.service = ChatService()
-    app.state.metrics = {"requests": 0, "errors": 0, "risk_refusals": 0}
+    app.state.metrics = {"requests": 0, "errors": 0, "risk_refusals": 0, "latency_ms_sum": 0.0, "verdicts": {}}
     yield
     app.state.service.close()
 
@@ -54,6 +54,21 @@ def readyz() -> dict:
     }
 
 
+@app.get("/v1/version")
+def version() -> dict:
+    service = app.state.service
+    return {
+        "name": settings.app_name,
+        "version": settings.app_version,
+        "facts": len(service.facts.all()),
+        "clauses": len(service.retriever.clauses),
+        "rules": len(service.rules.rules),
+        "llm_mode": service.llm.mode,
+    }
+
+
 @app.get("/metrics")
 def metrics() -> dict:
-    return dict(app.state.metrics)
+    data = dict(app.state.metrics)
+    data["avg_latency_ms"] = round(data.get("latency_ms_sum", 0) / max(data.get("requests", 0), 1), 2)
+    return data

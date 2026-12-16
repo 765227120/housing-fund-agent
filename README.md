@@ -20,7 +20,11 @@ GitHub 镜像：https://github.com/765227120/housing-fund-agent
 - **零编造守卫**：引用存在性、数字/日期一致性、禁语、PII 等校验，失败回退保守模板。
 - **可降级**：默认无 LLM，规则 + 检索 + 模板即可跑；LLM 不可用不影响核心资格题。
 - **不查个人账户**：只做政策层判断，不接触身份证号、账号、余额。
-- **幂等**：`session_id + message_hash` 60 秒缓存，重复请求不重复落会话。
+- **幂等**：同一 session 连续重复请求 60 秒缓存，重复请求不重复落会话。
+- **上下文**：跟踪 `pending_slots` / `unknown_slots`，不把无关问题套用旧结论；用户回答“不清楚”时给条件分支，不反复追问。
+- **边界控制**：金额问题不承诺具体金额；越界查询个人账户直接拒答；收费代办/包过/伪造/冒用先拦截。
+- **安全**：会话内容做 PII 脱敏；按 session 限流；响应带 `X-Trace-Id`。
+- **评测**：106 条原型自测集、31 项单测、朴素关键词基线对照。
 
 ## 快速开始
 
@@ -77,7 +81,7 @@ curl -N http://127.0.0.1:8000/v1/chat/stream \
 - `POST /v1/chat/stream`：SSE 流式返回（先处理完再分块推送，后续可替换为 LLM token 流）。
 - `POST /v1/session/{session_id}/reset`：重置会话。
 - `POST /v1/organizer/chat`：主办方字段适配（`message`/`query`/`content`，`session_id`/`sessionId`）。
-- `GET /healthz`、`GET /readyz`、`GET /metrics`。
+- `GET /healthz`、`GET /readyz`、`GET /metrics`、`GET /v1/version`。
 
 ## 处理链路
 
@@ -110,7 +114,8 @@ data/
   rules/          national.yaml / beijing.yaml / shanghai.yaml
   sources.csv     来源登记（需替换）
   coverage.csv    覆盖矩阵（需扩充）
-eval/             76 条原型自测集（可继续扩充到正式验收规模）
+eval/             106 条原型自测集（可继续扩充到正式验收规模）
+postman/          Postman collection（健康检查、资格、多轮、SSE）
 scripts/          validate_facts / check_coverage / build_index / smoke_test
 tests/            pytest 单测
 ```
@@ -125,7 +130,7 @@ pytest -q
 python eval/run_eval.py
 ```
 
-`eval/run_eval.py` 会生成 `eval/report.md`。当前 76 条用例只验证流程和规则，不代表真实验收指标；报告同时给出朴素关键词基线的对照。
+`eval/run_eval.py` 会生成 `eval/report.md`。当前 106 条用例只验证流程和规则，不代表真实验收指标；报告同时给出朴素关键词基线的对照。
 
 ## 替换示例数据
 
@@ -156,6 +161,7 @@ docker run --rm -p 8000:8000 -v $(pwd)/data:/app/data housing-fund-agent
 ## 已知边界
 
 - 覆盖全国 + 北京、上海、广州、深圳、成都、杭州示例口径；其他城市走全国通用规则并明确“未收录城市细则”。
+- 当前为原型样例，未接真实账户系统；金额、到账时间等只能给边界说明，不能给具体承诺。
 - 无法核验用户真实账户状态、贷款状态和余额；结论是政策层判断，不是公积金中心审批结果。
 - 示例数据不是法规原文；正式使用前必须人工核验。
 - 默认不做向量检索/rerank；政策语料规模小时 BM25 足够，后续可按方案接 `bge-small-zh`。

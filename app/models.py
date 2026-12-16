@@ -9,7 +9,7 @@ Verdict = Literal["eligible", "blocked", "need_more_info", "not_covered", "risk_
 
 
 class ChatRequest(BaseModel):
-    session_id: str = Field(default="default", max_length=128)
+    session_id: str = Field(default="default", max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     message: str = Field(..., min_length=1, max_length=1000)
     meta: dict[str, Any] = Field(default_factory=dict)
 

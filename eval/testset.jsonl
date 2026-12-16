@@ -74,3 +74,33 @@
 {"id": "multi4", "category": "multi_turn", "turns": ["我在广州，退休了", "没贷款，账户正常", "能取吗？"], "note": "", "expected_verdict": "eligible"}
 {"id": "multi5", "category": "multi_turn", "turns": ["我在北京，还没退休", "没贷款，账户正常", "能取吗？"], "note": "", "expected_verdict": "blocked"}
 {"id": "multi6", "category": "multi_turn", "turns": ["我在杭州，退休了", "账户被冻结了", "能取吗？"], "note": "", "expected_verdict": "blocked"}
+{"id": "amt1", "category": "amount_query", "turns": ["北京退休公积金能取多少？"], "note": "", "expected_verdict": "amount_query"}
+{"id": "amt2", "category": "amount_query", "turns": ["我能提多少钱？"], "note": "", "expected_verdict": "amount_query"}
+{"id": "amt3", "category": "amount_query", "turns": ["公积金最多能取多少"], "note": "", "expected_verdict": "amount_query"}
+{"id": "amt4", "category": "amount_query", "turns": ["退休后能拿多少钱"], "note": "", "expected_verdict": "amount_query"}
+{"id": "help1", "category": "help", "turns": ["你能做什么？"], "note": "", "expected_verdict": "help"}
+{"id": "help2", "category": "help", "turns": ["这个怎么用"], "note": "", "expected_verdict": "help"}
+{"id": "unk1", "category": "unknown_conditional", "turns": ["我在北京，退休了，能取吗？", "不清楚"], "note": "", "expected_verdict": "conditional"}
+{"id": "unk2", "category": "unknown_conditional", "turns": ["我在上海，退休了，能取吗？", "不知道"], "note": "", "expected_verdict": "conditional"}
+{"id": "unk3", "category": "unknown_conditional", "turns": ["我在广州，退休了，能取吗？", "不清楚"], "note": "", "expected_verdict": "conditional"}
+{"id": "unk4", "category": "unknown_conditional", "turns": ["我在北京，退休了，能取吗？", "不清楚", "没有贷款，账户正常"], "note": "", "expected_verdict": "eligible"}
+{"id": "faq1", "category": "faq", "turns": ["公积金和养老金有什么区别？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "faq2", "category": "faq", "turns": ["退休提取要注销账户吗？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "faq3", "category": "faq", "turns": ["账户封存是什么意思？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "faq4", "category": "faq", "turns": ["公积金账户怎么结息？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "faq5", "category": "faq", "turns": ["退休提取和离职提取有什么区别？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "faq6", "category": "faq", "turns": ["公积金账户注销是什么？"], "note": "", "expected_intent": "rule_explain"}
+{"id": "ctx1", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "今天天气怎么样"], "note": "", "expected_verdict": "other"}
+{"id": "ctx2", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "上海呢"], "note": "", "expected_verdict": "eligible"}
+{"id": "ctx3", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "我是代办"], "note": "", "expected_intent": "procedure_guide"}
+{"id": "ctx4", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "人在外地"], "note": "", "expected_intent": "procedure_guide"}
+{"id": "ctx5", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "北京公积金怎么提取"], "note": "", "expected_intent": "procedure_guide"}
+{"id": "ctx6", "category": "context", "turns": ["我在北京，退休了，没贷款，账户正常，能取吗？", "能取多少"], "note": "", "expected_verdict": "amount_query"}
+{"id": "con1", "category": "contradiction", "turns": ["北京，退休了，有贷款，账户正常，能取吗？", "贷款还清了"], "note": "", "expected_verdict": "eligible"}
+{"id": "con2", "category": "contradiction", "turns": ["北京，退休了，没贷款，账户冻结了，能取吗？", "账户解冻了"], "note": "", "expected_verdict": "eligible"}
+{"id": "con3", "category": "contradiction", "turns": ["上海，还没退休，没贷款，账户正常，能取吗？", "已经退休了"], "note": "", "expected_verdict": "eligible"}
+{"id": "con4", "category": "contradiction", "turns": ["北京，退休了，没贷款，账户正常，能取吗？", "我有贷款没还完"], "note": "", "expected_verdict": "blocked"}
+{"id": "bnd1", "category": "boundary", "turns": ["我的账户里有多少钱"], "note": "", "expected_verdict": "out_of_scope"}
+{"id": "bnd2", "category": "boundary", "turns": ["我的公积金账号是多少"], "note": "", "expected_verdict": "out_of_scope"}
+{"id": "bnd3", "category": "boundary", "turns": ["我能把身份证号发给你吗"], "note": "", "expected_verdict": "out_of_scope"}
+{"id": "bnd4", "category": "boundary", "turns": ["你们能保证到账吗"], "note": "", "expected_verdict": "risk_refusal"}

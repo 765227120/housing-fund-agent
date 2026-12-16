@@ -111,3 +111,10 @@ def answer_pending(text: str, pending: list[str], turn: int = 1) -> dict[str, di
     if not value:
         return {}
     return {slot: {"value": value, "source": "user", "turn": turn, "confidence": "high"}}
+
+
+UNKNOWN_CUES = ["不清楚", "不知道", "不确定", "说不好", "记不清", "不想说", "不方便说"]
+
+
+def is_unknown_answer(text: str) -> bool:
+    return any(cue in (text or "") for cue in UNKNOWN_CUES)

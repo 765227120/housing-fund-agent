@@ -8,6 +8,16 @@ from app.models import Citation, RuleResult
 SAMPLE_DISCLAIMER = "（当前为原型示例知识库，正式使用前请以官方原文核验。）"
 OFFICIAL_CHANNEL = "建议优先使用缴存城市公积金中心官网、官方 App/小程序或 12329 热线核实。"
 
+SLOT_LABELS = {
+    "city": "缴存城市",
+    "retirement_status": "退休手续",
+    "loan_status": "公积金贷款",
+    "account_status": "账户状态",
+    "applicant": "办理人",
+    "channel_pref": "办理渠道",
+    "unit_status": "原单位状态",
+}
+
 BLOCKER_TEXT = {
     "loan_unsettled": "名下有未结清的公积金贷款，通常要先结清或按当地中心规定处理。",
     "account_frozen": "公积金账户被冻结，通常需要先解除冻结。",
@@ -82,6 +92,22 @@ def _channels(facts: list[dict]) -> list[str]:
     return items
 
 
+def _preferred_channels(facts: list[dict], slots: dict) -> list[str]:
+    channels = _channels(facts)
+    region = slot_value(slots, "city")
+    if region:
+        city_channels: list[str] = []
+        for fact in facts:
+            if fact.get("region") == region:
+                for c in fact.get("channels") or []:
+                    if c not in city_channels:
+                        city_channels.append(c)
+        if city_channels:
+            extras = [c for c in channels if "12329" in c]
+            return list(dict.fromkeys(city_channels + extras))
+    return channels
+
+
 def render_need_more_info(missing: list[str], slots: dict) -> str:
     questions = [SLOT_QUESTIONS.get(s, s) for s in missing[:3]]
     lines = ["为了判断您的情况，还需要确认："]
@@ -106,7 +132,7 @@ def render_eligibility(result: RuleResult, facts: list[dict], slots: dict, citat
                 state = CHECK_STATE.get(_resolved_state(item, slots), "？")
                 lines.append(f"{state} {item.get('item', '')}")
         materials = _materials(facts)
-        channels = _channels(facts)
+        channels = _preferred_channels(facts, slots)
         if materials:
             lines.append("")
             lines.append("常见材料：" + "、".join(materials) + "（以当地最新清单为准）。")
@@ -116,6 +142,7 @@ def render_eligibility(result: RuleResult, facts: list[dict], slots: dict, citat
         if cite:
             lines.append("")
             lines.append(cite)
+        lines.append("需要的话，我可以继续展开材料清单或线上办理入口。")
         lines.append(SAMPLE_DISCLAIMER)
         return "\n".join(lines)
 
@@ -133,6 +160,7 @@ def render_eligibility(result: RuleResult, facts: list[dict], slots: dict, citat
         cite = _citation_line(citations)
         if cite:
             lines.append(cite)
+        lines.append("处理完后可以再问我，我会按新条件重新判断。")
         lines.append(SAMPLE_DISCLAIMER)
         return "\n".join(lines)
 
@@ -170,12 +198,21 @@ def render_rule_explain(facts: list[dict], citations: list[Citation]) -> str:
 
 def render_procedure(facts: list[dict], slots: dict, citations: list[Citation]) -> str:
     materials = _materials(facts)
-    channels = _channels(facts)
+    channels = _preferred_channels(facts, slots)
     lines = ["退休销户提取可以按这几步准备："]
     lines.append("1. 先确认退休手续已办结，账户没有未结清贷款或冻结。")
     lines.append("2. 按缴存城市要求准备材料" + ("：" + "、".join(materials) if materials else "，以当地清单为准") + "。")
     lines.append("3. 优先走官方渠道" + ("：" + "、".join(channels[:4]) if channels else "：公积金中心官网、官方 App/小程序或 12329") + "。")
     lines.append("4. 提交后留意审核结果；被退回时按提示补材料或转人工。")
+    applicant = slot_value(slots, "applicant")
+    channel = slot_value(slots, "channel_pref")
+    unit = slot_value(slots, "unit_status")
+    if applicant == "agent":
+        lines.append("代办通常还需要授权委托或关系证明，具体以当地中心为准。")
+    if channel == "cross_province":
+        lines.append("跨省通办是否支持、需要哪些材料，以缴存地和办理地中心为准。")
+    if unit == "dissolved":
+        lines.append("单位灭失或账户封存不等于不能提取，按当地中心要求补充材料即可。")
     cite = _citation_line(citations)
     if cite:
         lines.append("")
@@ -204,7 +241,54 @@ def render_chitchat() -> str:
 
 
 def render_other() -> str:
-    return "我可以帮您判断退休公积金提取资格、办理材料、线上/线下渠道和常见卡点。您可以先说一下缴存城市、退休手续是否办完，以及有没有未结清贷款或账户冻结。"
+    return "\n".join([
+        "我可以帮你判断退休公积金提取资格、办理材料、线上/线下渠道和常见卡点。",
+        "你可以直接问：\"我在北京，已退休，没贷款，账户正常，能取吗？\" 或 \"退休提取要带什么材料？\"",
+        "如果问题比较模糊，也可以先告诉我缴存城市和退休手续是否办完。",
+    ])
+
+
+def render_amount_boundary(slots: dict, citations: list[Citation]) -> str:
+    city = CITY_DISPLAY.get(slot_value(slots, "city") or "", "当地")
+    lines = [
+        f"具体能取多少，要看账户余额、结息和{city}的提取规则，我无法查询个人账户，也不能给出准确金额。",
+        "退休销户提取通常是提取账户存储余额并注销账户；建议通过公积金中心官网、官方 App/小程序或 12329 查询余额并试算。",
+        "不要把账号、验证码或密码发给陌生人。",
+    ]
+    cite = _citation_line(citations)
+    if cite:
+        lines.append(cite)
+    lines.append(SAMPLE_DISCLAIMER)
+    return "\n".join(lines)
+
+
+def render_help() -> str:
+    return "\n".join([
+        "我可以帮你做这些事：",
+        "1. 判断退休公积金提取资格，指出卡点；",
+        "2. 列出材料、线上/线下/跨省渠道；",
+        "3. 解释退休提取、离职提取、账户封存、结息等概念；",
+        "4. 识别收费代办、包过、伪造材料等风险。",
+        "你可以直接说：\"我在北京，已退休，没贷款，账户正常，能取吗？\"",
+    ])
+
+
+def render_conditional_unknown(missing: list[str], slots: dict, facts: list[dict], citations: list[Citation]) -> str:
+    labels = "、".join(SLOT_LABELS.get(s, s) for s in missing) or "部分条件"
+    city = CITY_DISPLAY.get(slot_value(slots, "city") or "", "")
+    lines = [f"你提到的{labels}还不清楚，我先按两种可能说明："]
+    lines.append("1. 如果已经办完退休、没有未结清公积金贷款、账户未冻结：通常可以申请退休销户提取，材料和渠道以当地中心为准。")
+    lines.append("2. 如果有未结清贷款、账户冻结或退休手续未办结：需要先处理对应卡点，再申请。")
+    if city:
+        lines.append(f"你之前提到在{city}缴存；{city}的具体材料和渠道仍以当地中心最新指南为准。")
+    else:
+        lines.append("你还没有提供缴存城市；以上是按全国通用规则说明，具体以当地中心为准。")
+    lines.append("建议通过 12329 或公积金中心官网核实后再提交。")
+    cite = _citation_line(citations)
+    if cite:
+        lines.append(cite)
+    lines.append(SAMPLE_DISCLAIMER)
+    return "\n".join(lines)
 
 
 def render_safe_fallback(citations: list[Citation] | None = None) -> str:
