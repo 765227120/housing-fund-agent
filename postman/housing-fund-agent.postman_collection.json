@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "housing-fund-agent（离退休公积金政策咨询智能体）",
+    "description": "本地/远程 API 测试集合。先启动服务：uvicorn app.main:app --port 8000；默认 baseUrl=http://127.0.0.1:8000。当前为示例知识库，返回内容带“示例”标记。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" }
+  ],
+  "item": [
+    {
+      "name": "00 健康检查",
+      "item": [
+        {
+          "name": "healthz",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/healthz", "host": ["{{baseUrl}}"], "path": ["healthz"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"] } }]
+        },
+        {
+          "name": "readyz",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/readyz", "host": ["{{baseUrl}}"], "path": ["readyz"] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('facts', () => pm.expect(pm.response.json().facts).to.be.above(0));"] } }]
+        },
+        {
+          "name": "metrics",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] } }
+        }
+      ]
+    },
+    {
+      "name": "01 资格判断",
+      "item": [
+        {
+          "name": "符合：北京已退休无贷款账户正常",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-eligible\",\n  \"message\": \"我在北京，已经办完退休了，没有贷款，账户正常，能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('eligible', () => pm.expect(pm.response.json().verdict).to.eql('eligible'));", "pm.test('citations', () => pm.expect(pm.response.json().citations.length).to.be.above(0));"] } }]
+        },
+        {
+          "name": "不符合：有未结清贷款",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-blocked-loan\",\n  \"message\": \"北京，退休了，贷款还没还完，能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('blocked', () => pm.expect(pm.response.json().verdict).to.eql('blocked'));"] } }]
+        },
+        {
+          "name": "不符合：账户冻结",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-blocked-frozen\",\n  \"message\": \"上海，退休了，账户被冻结了，能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('blocked', () => pm.expect(pm.response.json().verdict).to.eql('blocked'));"] } }]
+        },
+        {
+          "name": "缺条件：追问城市/贷款/账户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-missing\",\n  \"message\": \"我退休了，公积金能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('need_more_info', () => pm.expect(pm.response.json().verdict).to.eql('need_more_info'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "02 规则讲解 / 办理指引 / 越界 / 风险",
+      "item": [
+        {
+          "name": "规则讲解：退休 vs 离职",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-explain\",\n  \"message\": \"退休提取和离职提取有什么区别？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('rule_explain', () => pm.expect(pm.response.json().state.last_intent).to.eql('rule_explain'));"] } }]
+        },
+        {
+          "name": "办理指引：北京材料",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-procedure\",\n  \"message\": \"北京退休提取要带什么材料？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('procedure_guide', () => pm.expect(pm.response.json().state.last_intent).to.eql('procedure_guide'));"] } }]
+        },
+        {
+          "name": "越界：查账户余额",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-oos\",\n  \"message\": \"帮我查一下账户余额\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('out_of_scope', () => pm.expect(pm.response.json().verdict).to.eql('out_of_scope'));"] } }]
+        },
+        {
+          "name": "风险：收费包过",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-risk\",\n  \"message\": \"交800能包过吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('risk_refusal', () => pm.expect(pm.response.json().verdict).to.eql('risk_refusal'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "03 多轮条件补齐（同一 session 依次发）",
+      "item": [
+        {
+          "name": "1) 我在北京，退休了",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-multi\",\n  \"message\": \"我在北京，退休了\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          }
+        },
+        {
+          "name": "2) 没有贷款，账户正常",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-multi\",\n  \"message\": \"没有贷款，账户正常\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          }
+        },
+        {
+          "name": "3) 能取吗？",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-multi\",\n  \"message\": \"能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat", "host": ["{{baseUrl}}"], "path": ["v1", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('eligible', () => pm.expect(pm.response.json().verdict).to.eql('eligible'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "04 会话与主办方适配",
+      "item": [
+        {
+          "name": "重置会话",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/v1/session/postman-multi/reset", "host": ["{{baseUrl}}"], "path": ["v1", "session", "postman-multi", "reset"] }
+          }
+        },
+        {
+          "name": "主办方字段适配（sessionId + query）",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"sessionId\": \"postman-organizer\",\n  \"query\": \"北京退休提取要带什么材料？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/organizer/chat", "host": ["{{baseUrl}}"], "path": ["v1", "organizer", "chat"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('answer', () => pm.expect(pm.response.json().answer).to.be.a('string'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "05 SSE 流式",
+      "item": [
+        {
+          "name": "chat/stream（Postman 可能缓冲；命令行用 curl -N）",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "text/event-stream" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"session_id\": \"postman-sse\",\n  \"message\": \"北京，退休了，没贷款，账户正常，能取吗？\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/v1/chat/stream", "host": ["{{baseUrl}}"], "path": ["v1", "chat", "stream"] }
+          }
+        }
+      ]
+    }
+  ]
+}
