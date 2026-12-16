@@ -93,3 +93,21 @@ def missing_key_slots(slots: dict) -> list[str]:
 
 def missing_questions(missing: list[str]) -> list[str]:
     return [SLOT_QUESTIONS.get(slot, slot) for slot in missing[:3]]
+
+
+SHORT_ANSWERS = {
+    "loan_status": {"没有": "settled", "无": "settled", "没": "settled", "有": "unsettled", "没还完": "unsettled", "未结清": "unsettled"},
+    "account_status": {"正常": "normal", "封存": "sealed", "冻结": "frozen"},
+    "retirement_status": {"办完了": "completed", "已经办了": "completed", "还没": "not_retired", "正在办": "in_progress"},
+}
+
+
+def answer_pending(text: str, pending: list[str], turn: int = 1) -> dict[str, dict]:
+    """When exactly one slot is pending, accept a short yes/no/state answer."""
+    if len(pending) != 1:
+        return {}
+    slot = pending[0]
+    value = SHORT_ANSWERS.get(slot, {}).get(text.strip())
+    if not value:
+        return {}
+    return {slot: {"value": value, "source": "user", "turn": turn, "confidence": "high"}}

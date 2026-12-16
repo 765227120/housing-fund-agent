@@ -62,3 +62,37 @@ def test_idempotent_retry():
         assert first.reply == second.reply
     finally:
         service.close()
+
+
+def test_unrelated_message_does_not_reuse_old_verdict():
+    service = _service()
+    try:
+        first = service.handle("s5", "我在北京，已经办完退休了，没有贷款，账户正常，能取吗？")
+        assert first.verdict == "eligible"
+        second = service.handle("s5", "今天天气怎么样")
+        assert second.verdict == "other"
+        assert "自查清单" not in second.reply
+    finally:
+        service.close()
+
+
+def test_new_explain_question_after_eligible():
+    service = _service()
+    try:
+        service.handle("s6", "我在北京，已经办完退休了，没有贷款，账户正常，能取吗？")
+        result = service.handle("s6", "退休提取和离职提取有什么区别？")
+        assert result.state["last_intent"] == "rule_explain"
+    finally:
+        service.close()
+
+
+def test_pending_procedure_city():
+    service = _service()
+    try:
+        first = service.handle("s7", "退休提取要带什么材料？")
+        assert first.verdict == "need_more_info"
+        second = service.handle("s7", "北京")
+        assert second.state["last_intent"] == "procedure_guide"
+        assert "材料" in second.reply
+    finally:
+        service.close()

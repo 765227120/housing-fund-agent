@@ -9,6 +9,7 @@ from typing import Any
 from app.config import settings
 from app.dialog.intent import detect_intent
 from app.dialog.slots import (
+    answer_pending,
     extract_slots,
     merge_slots,
     missing_key_slots,
@@ -65,6 +66,17 @@ def _clause_citation(clause: dict) -> Citation:
     )
 
 
+def _looks_like_answer(text: str) -> bool:
+    text = (text or "").strip()
+    if not text or len(text) > 24:
+        return False
+    cues = [
+        "不清楚", "不知道", "不确定", "没有", "没", "有", "正常", "封存", "冻结",
+        "退休", "办完", "正在办", "北京", "上海", "广州", "深圳", "成都", "杭州", "武汉",
+    ]
+    return any(cue in text for cue in cues)
+
+
 class ChatService:
     def __init__(
         self,
@@ -101,6 +113,12 @@ class ChatService:
     ) -> ChatResponse:
         state["last_intent"] = intent
         state["last_verdict"] = verdict
+        if verdict == "need_more_info":
+            state["pending_slots"] = trace.get("missing_slots", [])
+            state["pending_intent"] = intent
+        else:
+            state["pending_slots"] = []
+            state["pending_intent"] = None
         self.sessions.save(session_id, state)
         self.sessions.append(session_id, "assistant", reply, trace)
         return ChatResponse(
@@ -152,7 +170,10 @@ class ChatService:
             return self._finish(session_id, state, intent, "chitchat", reply, [], trace)
 
         # Deterministic extraction first; optional LLM only fills gaps.
+        pending_slots = state.get("pending_slots", [])
         updates = extract_slots(message, state["slots"], turn)
+        if not updates and pending_slots:
+            updates = answer_pending(message, pending_slots, turn)
         if self.llm.enabled:
             for key, item in self.llm.extract_slots(message, state["slots"]).items():
                 if key not in updates:
@@ -163,16 +184,17 @@ class ChatService:
         trace["slots"] = slots
         region = slot_value(slots, "city")
 
-        # A bare condition statement ("我在北京，退休了") continues the eligibility flow.
-        if intent == "other" and (updates or state.get("last_intent") in {"eligibility_check", "special_case"}):
-            intent = "eligibility_check"
+        # Continue the pending flow only when the user actually adds a condition
+        # or answers the slot question. Unrelated messages must not reuse old slots.
+        if intent == "other" and (updates or (pending_slots and _looks_like_answer(message))):
+            intent = state.get("pending_intent") or "eligibility_check"
             trace["intent"] = intent
 
         if intent in {"eligibility_check", "special_case"}:
             if not region:
                 missing = missing_key_slots(slots)
                 reply = render_need_more_info(missing or ["city"], slots)
-                trace["missing_slots"] = missing
+                trace["missing_slots"] = missing or ["city"]
                 return self._finish(session_id, state, intent, "need_more_info", reply, [], trace)
 
             # Evaluate first: a clear blocker (unsettled loan/frozen account) should not wait for other slots.
@@ -199,6 +221,7 @@ class ChatService:
         if intent == "procedure_guide":
             if not region:
                 reply = render_need_more_info(["city"], slots)
+                trace["missing_slots"] = ["city"]
                 return self._finish(session_id, state, intent, "need_more_info", reply, [], trace)
             facts = [
                 f for f in self.facts.all()

@@ -15,7 +15,7 @@ def _iso(dt: datetime) -> str:
     return dt.isoformat()
 
 
-EMPTY_STATE = {"slots": {}, "last_verdict": None, "last_intent": None}
+EMPTY_STATE = {"slots": {}, "last_verdict": None, "last_intent": None, "pending_slots": [], "pending_intent": None}
 
 
 class SessionStore:
