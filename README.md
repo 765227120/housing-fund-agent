@@ -1,6 +1,8 @@
 # 离退休公积金提取政策咨询智能体（原型）
 
 代码仓库：https://gitee.com/a765227120/housing-fund-agent
+GitHub 镜像：https://github.com/765227120/housing-fund-agent
+容器镜像：ghcr.io/765227120/housing-fund-agent:latest
 
 国数立方・数据资源开发利用共创平台参赛原型，团队：boomTeam。
 
