@@ -1,0 +1,35 @@
+city:
+  beijing: [北京, 京城]
+  shanghai: [上海, 沪]
+  guangzhou: [广州, 穗]
+  shenzhen: [深圳]
+  chengdu: [成都]
+  hangzhou: [杭州]
+  wuhan: [武汉]
+
+retirement_status:
+  completed: [已经退休, 已退休, 办完退休, 退休手续办完, 领退休金了, 退休了]
+  in_progress: [正在办退休, 退休手续在办, 下个月退休, 快退休了, 马上退休]
+  not_retired: [还没退休, 没退休, 未退休, 差两年退休]
+
+account_status:
+  normal: [账户正常, 正常缴存, 没有封存]
+  sealed: [账户封存, 封存, 封了好多年, 停缴很久, 停缴好多年]
+  frozen: [账户冻结, 被冻结, 法院冻结, 冻结了]
+
+loan_status:
+  settled: [贷款还清了, 贷款已结清, 贷款还清了没有, 没有贷款, 无贷款, 没贷款, 不欠贷款, 没有公积金贷款, 没公积金贷款]
+  unsettled: [贷款还没还完, 贷款没还完, 贷款没还清, 贷款未还清, 贷款未结清, 还没还完, 还没还清, 还欠着贷款, 有贷款没还, 有未结清贷款]
+
+applicant:
+  self: [本人办理, 我自己办, 自己去办]
+  agent: [代办, 替我爸, 替我妈, 帮家人办, 替家人办]
+
+unit_status:
+  normal: [单位还在, 单位正常]
+  dissolved: [单位没了, 单位黄了, 单位倒闭了, 单位注销了, 单位不存在了]
+
+channel_pref:
+  online: [线上办, 网上办, App办, 小程序办]
+  offline: [线下办, 柜台办, 去网点]
+  cross_province: [跨省通办, 异地办, 人在外地, 不在本地]

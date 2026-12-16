@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/sessions.db
+data/sessions.db-*
+data/index/bm25_stats.json
+eval/report.md
+.DS_Store

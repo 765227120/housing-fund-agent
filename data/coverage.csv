@@ -1,0 +1,8 @@
+region,retirement_status,account_status,loan_status,channels,materials,status,note
+national,completed,normal,settled,national,generic,verified_sample,条例示例；城市细则待补
+beijing,completed,normal,settled,beijing,beijing,sample,示例口径
+shanghai,completed,normal,settled,shanghai,shanghai,sample,示例口径
+guangzhou,completed,normal,settled,guangzhou,guangzhou,sample,示例口径
+shenzhen,completed,normal,settled,shenzhen,shenzhen,sample,示例口径
+chengdu,completed,normal,settled,chengdu,chengdu,sample,示例口径
+hangzhou,completed,normal,settled,hangzhou,hangzhou,sample,示例口径

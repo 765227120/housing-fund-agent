@@ -1,0 +1,35 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+def test_chat_api():
+    with TestClient(app) as client:
+        resp = client.post(
+            "/v1/chat",
+            json={"session_id": "test-api", "message": "我在北京，已经办完退休了，没有贷款，账户正常，能取吗？"},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["verdict"] == "eligible"
+        assert body["citations"]
+
+
+def test_readyz():
+    with TestClient(app) as client:
+        resp = client.get("/readyz")
+        assert resp.status_code == 200
+        assert resp.json()["facts"] >= 1
+
+
+def test_chat_stream_api():
+    with TestClient(app) as client:
+        with client.stream(
+            "POST",
+            "/v1/chat/stream",
+            json={"session_id": "test-stream", "message": "北京，退休了，没贷款，账户正常，能取吗？"},
+        ) as resp:
+            assert resp.status_code == 200
+            body = "".join(resp.iter_text())
+            assert "event: done" in body
+            assert "event: delta" in body

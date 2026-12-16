@@ -1,0 +1,37 @@
+rules:
+- id: R-GZ-ELIGIBLE
+  region: guangzhou
+  priority: 200
+  description: 广州退休销户提取（示例口径）
+  when:
+    all:
+    - slot: retirement_status
+      eq: completed
+    - slot: loan_status
+      neq: unsettled
+    - slot: account_status
+      neq: frozen
+  then:
+    verdict: eligible
+    fact_refs:
+    - GZ-RETIRE-001
+    - GZ-MATERIAL-001
+    - GZ-CHANNEL-001
+    - NAT-LOAN-001
+    - NAT-ACCOUNT-001
+    checklist:
+    - item: 已办理退休手续
+      state: pass
+      fact_id: GZ-RETIRE-001
+    - item: 无未结清公积金贷款
+      state: pass
+      fact_id: NAT-LOAN-001
+    - item: 账户未被冻结
+      state: pass
+      fact_id: NAT-ACCOUNT-001
+    - item: 材料与渠道按广州中心最新指南核对
+      state: pass
+      fact_id: GZ-MATERIAL-001
+    - item: 优先使用官方渠道办理
+      state: pass
+      fact_id: GZ-CHANNEL-001

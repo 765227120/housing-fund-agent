@@ -1,0 +1,95 @@
+rules:
+  - id: R-NAT-ELIGIBLE
+    region: national
+    priority: 100
+    description: 已退休、无未结清贷款、账户未冻结，可申请退休销户提取
+    when:
+      all:
+        - slot: retirement_status
+          eq: completed
+        - slot: loan_status
+          neq: unsettled
+        - slot: account_status
+          neq: frozen
+    then:
+      verdict: eligible
+      fact_refs: [NAT-RETIRE-001, NAT-LOAN-001, NAT-ACCOUNT-001, NAT-CHANNEL-001]
+      checklist:
+        - item: 已办理退休手续
+          state: pass
+          fact_id: NAT-RETIRE-001
+        - item: 无未结清公积金贷款
+          state: pass
+          fact_id: NAT-LOAN-001
+        - item: 账户未被冻结
+          state: pass
+          fact_id: NAT-ACCOUNT-001
+
+  - id: R-NAT-BLOCK-LOAN
+    region: national
+    priority: 95
+    description: 有未结清公积金贷款时，先处理贷款
+    when:
+      all:
+        - slot: loan_status
+          eq: unsettled
+    then:
+      verdict: blocked
+      blockers: [loan_unsettled]
+      fact_refs: [NAT-LOAN-001, NAT-CHANNEL-001]
+      checklist:
+        - item: 已办理退休手续
+          state: unknown
+          fact_id: NAT-RETIRE-001
+        - item: 未结清公积金贷款
+          state: fail
+          fact_id: NAT-LOAN-001
+        - item: 账户未被冻结
+          state: unknown
+          fact_id: NAT-ACCOUNT-001
+
+  - id: R-NAT-BLOCK-FROZEN
+    region: national
+    priority: 94
+    description: 账户被冻结时，先解除冻结
+    when:
+      all:
+        - slot: account_status
+          eq: frozen
+    then:
+      verdict: blocked
+      blockers: [account_frozen]
+      fact_refs: [NAT-ACCOUNT-001, NAT-CHANNEL-001]
+      checklist:
+        - item: 已办理退休手续
+          state: unknown
+          fact_id: NAT-RETIRE-001
+        - item: 无未结清公积金贷款
+          state: unknown
+          fact_id: NAT-LOAN-001
+        - item: 账户未被冻结
+          state: fail
+          fact_id: NAT-ACCOUNT-001
+
+  - id: R-NAT-RETIREMENT-NOT-COMPLETED
+    region: national
+    priority: 93
+    description: 退休手续未办结或尚未退休，先不要按退休销户提取
+    when:
+      all:
+        - slot: retirement_status
+          in: [not_retired, in_progress]
+    then:
+      verdict: blocked
+      blockers: [retirement_not_completed]
+      fact_refs: [NAT-RETIRE-001, NAT-CHANNEL-001]
+      checklist:
+        - item: 已办理退休手续
+          state: fail
+          fact_id: NAT-RETIRE-001
+        - item: 无未结清公积金贷款
+          state: unknown
+          fact_id: NAT-LOAN-001
+        - item: 账户未被冻结
+          state: unknown
+          fact_id: NAT-ACCOUNT-001

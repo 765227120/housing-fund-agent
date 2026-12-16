@@ -1,0 +1,14 @@
+services:
+  agent:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATA_DIR: /app/data
+      SESSION_DB: /data/sessions.db
+      LLM_ENABLED: "false"
+    volumes:
+      - ./data:/app/data
+      - agent-data:/data
+volumes:
+  agent-data:
