@@ -4,19 +4,19 @@ SAMPLE-NAT-LOAN-001,未结清公积金贷款处理（示例）,待补充,待补�
 SAMPLE-NAT-ACCOUNT-001,账户冻结处理（示例）,待补充,待补充,public_web,2026-12-15,pending,pending,public,仅原型演示,national,办事指南,pending,示例口径，需替换,needs_review
 SAMPLE-BJ-RETIRE-001,北京退休销户提取（示例）,待补充,https://gjj.beijing.gov.cn/,public_web,2026-12-15,pending,pending,public,仅原型演示,beijing,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 根据北京公积金官网操作指南核验,verified
 SAMPLE-SH-RETIRE-001,上海退休销户提取（示例）,待补充,https://zwdt.sh.gov.cn/govPortals/bsfw/item/8834834d-d877-43e6-bedd-af0d06840fe2,public_web,2026-12-15,pending,pending,public,仅原型演示,shanghai,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 根据上海一网通办办事指南核验,verified
-SAMPLE-GZ-RETIRE-001,广州退休销户提取（示例）,待补充,https://gjj.gz.gov.cn/,public_web,2026-12-15,pending,pending,public,仅原型演示,guangzhou,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-SZ-RETIRE-001,深圳退休销户提取（示例）,待补充,https://zjj.sz.gov.cn/ztfw/zfgjj/,public_web,2026-12-15,pending,pending,public,仅原型演示,shenzhen,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-CD-RETIRE-001,成都退休销户提取（示例）,待补充,https://cdzfgjj.chengdu.gov.cn/,public_web,2026-12-15,pending,pending,public,仅原型演示,chengdu,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-HZ-RETIRE-001,杭州退休销户提取（示例）,待补充,https://gjj.hangzhou.gov.cn/,public_web,2026-12-15,pending,pending,public,仅原型演示,hangzhou,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验,needs_review
+SAMPLE-GZ-RETIRE-001,广州退休销户提取（示例）,待补充,https://www.gz.gov.cn/zwfw/zxfw/zffw/content/post_8776757.html,public_web,2026-12-15,pending,2026-12-17,public,仅原型演示,guangzhou,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 检索广州官方指南,verified
+SAMPLE-SZ-RETIRE-001,深圳退休销户提取（示例）,待补充,https://zjj.sz.gov.cn/ztfw/zfgjj/gjjbszn/tqlqz/,public_web,2026-12-15,pending,2026-12-17,public,仅原型演示,shenzhen,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 检索深圳官方指南,verified
+SAMPLE-CD-RETIRE-001,成都退休销户提取（示例）,待补充,https://cdzfgjj.chengdu.gov.cn/cdgjj/c1156361/2026-09/20/content_e41f22f944dc4d9fb8db96ad6de11dad.shtml,public_web,2026-12-15,pending,2026-12-17,public,仅原型演示,chengdu,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 检索成都官方指南,verified
+SAMPLE-HZ-RETIRE-001,杭州退休销户提取（示例）,待补充,https://gjj.hangzhou.gov.cn/,public_web,2026-12-15,pending,待核验,public,仅原型演示,hangzhou,办事指南,pending,示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 检索杭州官方指南,needs_review
 SAMPLE-FAQ-RETIRE-VS-RESIGN,退休提取与离职提取的区别（示例）,待补充,待补充,public_web,2026-12-16,pending,pending,public,仅原型演示,national,问答解释,pending,示例解释，需核验,needs_review
 SAMPLE-FAQ-FUND-VS-PENSION,公积金与养老金的区别（示例）,待补充,待补充,public_web,2026-12-16,pending,pending,public,仅原型演示,national,问答解释,pending,示例解释，需核验,needs_review
 SAMPLE-FAQ-SEALED,账户封存是什么意思（示例）,待补充,待补充,public_web,2026-12-16,pending,pending,public,仅原型演示,national,问答解释,pending,示例解释，需核验,needs_review
 SAMPLE-FAQ-CANCEL,退休销户提取是否注销账户（示例）,待补充,待补充,public_web,2026-12-16,pending,pending,public,仅原型演示,national,问答解释,pending,示例解释，需核验,needs_review
 SAMPLE-FAQ-INTEREST,公积金账户结息（示例）,待补充,待补充,public_web,2026-12-16,pending,pending,public,仅原型演示,national,问答解释,pending,示例解释，需核验,needs_review
-SAMPLE-NJ-RETIRE-001,南京退休销户提取（示例）,待补充,https://gjj.nanjing.gov.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,nanjing,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-WH-RETIRE-001,武汉退休销户提取（示例）,待补充,https://gjj.wuhan.gov.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,wuhan,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-SU-RETIRE-001,苏州退休销户提取（示例）,待补充,https://gjj.suzhou.gov.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,suzhou,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验,needs_review
-SAMPLE-TJ-RETIRE-001,天津退休销户提取（示例）,待补充,https://www.zfgjj.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,tianjin,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验,needs_review
+SAMPLE-NJ-RETIRE-001,南京退休销户提取（示例）,待补充,https://gjj.nanjing.gov.cn/bszn/tql/201905/t20190517_2235002.html,public_web,2026-12-17,pending,2026-12-17,public,仅原型演示,nanjing,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验；2026-12-17 检索南京官方指南,verified
+SAMPLE-WH-RETIRE-001,武汉退休销户提取（示例）,待补充,https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=60815,public_web,2026-12-17,pending,待核验,public,仅原型演示,wuhan,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验；2026-12-17 检索武汉官方指南,needs_review
+SAMPLE-SU-RETIRE-001,苏州退休销户提取（示例）,待补充,https://gjj.suzhou.gov.cn/szgjj/shtq/201911/3f83926ef30c4c6799b496933c99098b.shtml,public_web,2026-12-17,pending,2026-12-17,public,仅原型演示,suzhou,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验；2026-12-17 检索苏州官方指南,verified
+SAMPLE-TJ-RETIRE-001,天津退休销户提取（示例）,待补充,https://www.zfgjj.cn/tjgjjcms/mainSitePc/newsdetail.jsp?id=354785,public_web,2026-12-17,pending,2026-12-17,public,仅原型演示,tianjin,办事指南,pending,官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验；2026-12-17 检索天津官方指南,verified
 SAMPLE-NAT-SEAL-001,退休销户提取账户状态（示例）,待补充,https://gjj.beijing.gov.cn/web/zwfw5/386727/386730/386732/676591/index.html,public_web,2026-12-17,pending,2026-12-17,public,仅原型演示,national,办事指南,pending,综合北京/上海官方指南；其他城市待核验,needs_review
 SAMPLE-NAT-XPROV-001,异地缴存与转移接续（示例）,待补充,https://www.gov.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,national,办事指南,pending,需住建部/两地中心官方说明,needs_review
 SAMPLE-NAT-UNIT-001,单位灭失与长期封存（示例）,待补充,https://www.gov.cn/,public_web,2026-12-17,pending,pending,public,仅原型演示,national,办事指南,pending,需当地中心官方说明,needs_review

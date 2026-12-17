@@ -9,14 +9,14 @@
 | 国家 | 司法部国家行政法规库：https://xzfg.moj.gov.cn/front/law/detail?LawID=1222 | 门户已登记；2026 年第三次修订，条文序号以现行官方文本为准 |
 | 北京 | https://gjj.beijing.gov.cn/web/zwfw5/386727/386730/386732/676591/index.html | 2026-12-17 已按官方操作指南核验 |
 | 上海 | https://zwdt.sh.gov.cn/govPortals/bsfw/item/8834834d-d877-43e6-bedd-af0d06840fe2 | 2026-12-17 已按一网通办办事指南核验 |
-| 广州 | https://gjj.gz.gov.cn/ | 门户已登记，条款待核验 |
-| 深圳 | https://zjj.sz.gov.cn/ztfw/zfgjj/ | 门户已登记，条款待核验 |
-| 成都 | https://cdzfgjj.chengdu.gov.cn/ | 门户已登记，条款待核验 |
+| 广州 | https://www.gz.gov.cn/zwfw/zxfw/zffw/content/post_8776757.html | 2026-12-17 已按官方指南核验 |
+| 深圳 | https://zjj.sz.gov.cn/ztfw/zfgjj/gjjbszn/tqlqz/ | 2026-12-17 已按官方指南核验 |
+| 成都 | https://cdzfgjj.chengdu.gov.cn/cdgjj/c1156361/2026-09/20/content_e41f22f944dc4d9fb8db96ad6de11dad.shtml | 2026-12-17 已按官方细则核验 |
 | 杭州 | https://gjj.hangzhou.gov.cn/ | 门户已登记，条款待核验 |
-| 南京 | https://gjj.nanjing.gov.cn/ | 门户已登记，条款待核验 |
-| 武汉 | https://gjj.wuhan.gov.cn/ | 门户已登记，条款待核验 |
-| 苏州 | https://gjj.suzhou.gov.cn/ | 门户已登记，条款待核验 |
-| 天津 | https://www.zfgjj.cn/ | 门户已登记，条款待核验 |
+| 南京 | https://gjj.nanjing.gov.cn/bszn/tql/201905/t20190517_2235002.html | 2026-12-17 已按官方指南核验 |
+| 武汉 | https://gjj.wuhan.gov.cn/hdjl/zcwd/zwzx_content_2024.html?metadataid=60815 | 门户已登记，条款待核验 |
+| 苏州 | https://gjj.suzhou.gov.cn/szgjj/shtq/201911/3f83926ef30c4c6799b496933c99098b.shtml | 2026-12-17 已按官方指南核验 |
+| 天津 | https://www.zfgjj.cn/tjgjjcms/mainSitePc/newsdetail.jsp?id=354785 | 2026-12-17 已按官方问答核验 |
 
 ## 已做的自动检查
 
