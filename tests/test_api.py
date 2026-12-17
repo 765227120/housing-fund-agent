@@ -46,3 +46,10 @@ def test_version_and_trace_header():
         )
         assert resp.status_code == 200
         assert resp.headers.get("x-trace-id")
+
+
+def test_ui_page():
+    with TestClient(app) as client:
+        resp = client.get("/ui/")
+        assert resp.status_code == 200
+        assert "离退休公积金政策咨询智能体" in resp.text

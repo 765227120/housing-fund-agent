@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离退休公积金政策咨询智能体</title>
+  <style>
+    :root {
+      --bg: #f4f2ee;
+      --surface: #ffffff;
+      --ink: #1d2733;
+      --muted: #6b7280;
+      --line: #e4e0d8;
+      --accent: #1f6f5c;
+      --accent-weak: #e7f1ee;
+      --user: #1f4e79;
+      --warn: #9a5b13;
+      --danger: #a23b2a;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(29, 39, 51, .07);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, #e8efe9 0, transparent 28%),
+        radial-gradient(circle at 96% 12%, #efe8dc 0, transparent 26%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, textarea, input { font: inherit; }
+    .app { max-width: 1240px; margin: 0 auto; padding: 20px; height: 100%; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 4px 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 1px;
+      box-shadow: 0 8px 18px rgba(31, 111, 92, .22); flex: 0 0 auto;
+    }
+    h1 { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: .2px; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #b9b1a3; display: inline-block; }
+    .dot.ok { background: #2c8c68; box-shadow: 0 0 0 4px rgba(44, 140, 104, .12); }
+    .dot.bad { background: var(--danger); }
+    .pill { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 8px; font-size: 11px; color: var(--muted); }
+    .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+    .chat-panel { min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+    .notice { padding: 10px 16px; background: #fbf7ee; border-bottom: 1px solid #eee3cf; color: #7a5a24; font-size: 12px; line-height: 1.5; }
+    .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 18px 10px; scroll-behavior: smooth; }
+    .welcome { max-width: 620px; margin: 26px auto; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .welcome strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; font-weight: 650; }
+    .msg { display: flex; gap: 10px; margin: 0 0 16px; align-items: flex-start; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar { width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--accent-weak); color: var(--accent); }
+    .msg.user .avatar { background: #e8eef5; color: var(--user); }
+    .bubble { max-width: min(760px, 84%); border: 1px solid var(--line); background: #fff; border-radius: 4px 14px 14px 14px; padding: 11px 13px; }
+    .msg.user .bubble { background: #eef3f8; border-color: #dbe5ef; border-radius: 14px 4px 14px 14px; }
+    .answer { white-space: pre-wrap; line-height: 1.75; font-size: 13.5px; overflow-wrap: anywhere; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; font-size: 11px; color: var(--muted); }
+    .verdict { border-radius: 999px; padding: 3px 8px; font-weight: 650; border: 1px solid transparent; }
+    .verdict.eligible { background: #e6f3ed; color: #1f6f5c; border-color: #c7e3d8; }
+    .verdict.blocked, .verdict.risk_refusal { background: #fbeae6; color: #a23b2a; border-color: #efd0c9; }
+    .verdict.need_more_info, .verdict.conditional { background: #fbf3e2; color: #8a5b17; border-color: #eedcb8; }
+    .verdict.amount_query, .verdict.rule_explain, .verdict.procedure_guide, .verdict.help, .verdict.other { background: #edf2f8; color: #1f4e79; border-color: #d7e3f0; }
+    .verdict.out_of_scope, .verdict.chitchat { background: #f1f0ed; color: #5f5a52; border-color: #e2ded6; }
+    details { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 7px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 11.5px; user-select: none; }
+    .citation { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid #cfd8d2; background: #fafaf8; border-radius: 0 8px 8px 0; font-size: 11.5px; line-height: 1.65; }
+    .citation b { font-weight: 650; }
+    .citation .quote { color: var(--muted); margin-top: 4px; }
+    .sample { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; background: #fbf0d9; color: #8a5b17; font-size: 10px; }
+    .debug { margin-top: 8px; }
+    .debug pre { margin: 6px 0 0; padding: 10px; background: #f7f7f5; border: 1px solid #e9e6df; border-radius: 9px; overflow: auto; max-height: 220px; font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .typing { display: inline-flex; gap: 4px; align-items: center; height: 18px; }
+    .typing i { width: 5px; height: 5px; border-radius: 50%; background: #9aa39c; display: inline-block; animation: bounce 1.2s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; }
+    .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
+    .composer { border-top: 1px solid var(--line); padding: 12px; background: #fcfbf9; }
+    textarea { width: 100%; resize: none; min-height: 50px; max-height: 160px; padding: 10px 11px; border: 1px solid #dcd7cd; border-radius: 11px; background: #fff; color: var(--ink); outline: none; line-height: 1.55; }
+    textarea:focus { border-color: #9abbb0; box-shadow: 0 0 0 3px rgba(31,111,92,.1); }
+    .composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .hint { color: #8b857a; font-size: 11px; }
+    .btn { border: 1px solid #d8d3c9; background: #fff; color: var(--ink); border-radius: 9px; padding: 7px 12px; cursor: pointer; font-size: 12px; transition: .15s ease; }
+    .btn:hover { border-color: #bfb8ab; background: #fbfaf7; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: #195b4b; }
+    .btn.ghost { background: transparent; }
+    .btn.full { width: 100%; margin-top: 8px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .side-panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; box-shadow: 0 6px 20px rgba(29,39,51,.04); }
+    .card h2 { margin: 0 0 9px; font-size: 12px; letter-spacing: .4px; color: #4b5563; font-weight: 650; }
+    .muted { color: var(--muted); font-size: 11.5px; line-height: 1.65; margin: 0; }
+    .prompts { display: flex; flex-direction: column; gap: 6px; }
+    .prompt { text-align: left; border: 1px solid #e5e1d8; background: #fdfcf9; border-radius: 8px; padding: 7px 9px; color: #4b5563; font-size: 11.5px; line-height: 1.45; cursor: pointer; }
+    .prompt:hover { border-color: #c9d8d1; background: #f7faf8; }
+    .kv { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 11.5px; color: var(--muted); }
+    .kv code { max-width: 165px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: #4b5563; background: #f5f4f0; padding: 3px 6px; border-radius: 6px; }
+    .switch { display: flex; align-items: center; gap: 7px; margin: 7px 0; font-size: 11.5px; color: #4b5563; cursor: pointer; }
+    .switch input { accent-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { border: 1px solid #e2ded5; background: #faf9f6; border-radius: 999px; padding: 3px 7px; font-size: 10.5px; color: #4b5563; }
+    .chip b { color: #1f6f5c; font-weight: 650; }
+    .error { color: var(--danger); }
+    @media (max-width: 900px) {
+      .app { padding: 12px; height: auto; min-height: 100%; }
+      .layout { grid-template-columns: 1fr; }
+      .chat-panel { min-height: 70vh; }
+      .side-panel { overflow: visible; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .bubble { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">公积金</div>
+      <div>
+        <h1>离退休公积金政策咨询智能体</h1>
+        <p>规则判决 · 事实卡 · 可溯源 · 适老化回答</p>
+      </div>
+    </div>
+    <div class="status">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">连接中…</span>
+      <span id="mode-badge" class="pill">模式</span>
+      <a class="pill" href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat-panel">
+      <div class="notice">当前为原型示例知识库，正式使用前需核验官方原文；不查询个人账户、余额或身份证信息。</div>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="welcome">
+          <strong>先问一句“我能不能取”</strong>
+          我会先判断资格，再给材料、渠道和卡点；条件不够会追问，回答尽量短、分步、可照着办。
+        </div>
+      </div>
+      <div class="composer">
+        <textarea id="input" rows="2" placeholder="例如：我在北京，已经办完退休了，没有贷款，账户正常，能取吗？"></textarea>
+        <div class="composer-actions">
+          <div class="hint">Enter 发送，Shift + Enter 换行</div>
+          <div>
+            <button id="reset" class="btn ghost" type="button">清空会话</button>
+            <button id="send" class="btn primary" type="button">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="card">
+        <h2>快速试一下</h2>
+        <div id="prompts" class="prompts"></div>
+      </div>
+      <div class="card">
+        <h2>会话</h2>
+        <div class="kv"><span>Session</span><code id="session-id"></code></div>
+        <label class="switch"><input id="stream-toggle" type="checkbox" checked> 使用 SSE 流式</label>
+        <label class="switch"><input id="debug-toggle" type="checkbox" checked> 显示调试信息</label>
+        <button id="reset2" class="btn ghost full" type="button">重置会话</button>
+      </div>
+      <div class="card">
+        <h2>当前槽位</h2>
+        <div id="slots" class="chips"><span class="muted">发送一条消息后显示</span></div>
+      </div>
+      <div class="card">
+        <h2>说明</h2>
+        <p class="muted">资格结论由规则引擎给出，政策事实来自示例条款和事实卡；金额、到账时间只给边界说明，不承诺具体金额。</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const messagesEl = $('messages');
+  const inputEl = $('input');
+  const sendBtn = $('send');
+  const resetBtns = [$('reset'), $('reset2')];
+  const streamToggle = $('stream-toggle');
+  const debugToggle = $('debug-toggle');
+  const slotsEl = $('slots');
+  const sessionEl = $('session-id');
+  const statusDot = $('status-dot');
+  const statusText = $('status-text');
+  const modeBadge = $('mode-badge');
+
+  const prompts = [
+    '我在北京，已经办完退休了，没有贷款，账户正常，能取吗？',
+    '北京，退休了，贷款还没还完，能取吗？',
+    '北京退休提取要带什么材料？',
+    '账户封存是什么意思？',
+    '公积金和养老金有什么区别？',
+    '交 800 能包过吗？',
+    '你能做什么？'
+  ];
+
+  const SLOT_LABELS = {
+    city: '城市', retirement_status: '退休', loan_status: '贷款',
+    account_status: '账户', applicant: '办理人', channel_pref: '渠道', unit_status: '单位'
+  };
+  const VALUE_LABELS = {
+    completed: '已办完', in_progress: '办理中', not_retired: '未退休',
+    normal: '正常', sealed: '封存', frozen: '冻结',
+    settled: '无未结清', unsettled: '有未结清',
+    self: '本人', agent: '代办', dissolved: '已灭失',
+    online: '线上', offline: '线下', cross_province: '跨省',
+    beijing: '北京', shanghai: '上海', guangzhou: '广州', shenzhen: '深圳',
+    chengdu: '成都', hangzhou: '杭州', nanjing: '南京', wuhan: '武汉',
+    suzhou: '苏州', tianjin: '天津', xian: '西安'
+  };
+  const VERDICT_LABELS = {
+    eligible: '符合', blocked: '有卡点', need_more_info: '需补充条件',
+    conditional: '条件分支', risk_refusal: '风险拒答', out_of_scope: '超出范围',
+    amount_query: '金额边界', help: '能力说明', rule_explain: '规则解释',
+    procedure_guide: '办理指引', chitchat: '闲聊', other: '其他'
+  };
+
+  let sessionId = localStorage.getItem('hfa-session') || '';
+  if (!sessionId) {
+    sessionId = 'web-' + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('hfa-session', sessionId);
+  }
+  sessionEl.textContent = sessionId;
+  if (localStorage.getItem('hfa-stream') === '0') streamToggle.checked = false;
+  if (localStorage.getItem('hfa-debug') === '0') debugToggle.checked = false;
+
+  const escape = (s) => String(s == null ? '' : s);
+  const scrollToBottom = () => { messagesEl.scrollTop = messagesEl.scrollHeight; };
+
+  function setStatus(kind, text, mode) {
+    statusDot.className = 'dot' + (kind ? ' ' + kind : '');
+    statusText.textContent = text;
+    if (mode) modeBadge.textContent = mode === 'full' ? '完整模式' : '降级模式';
+  }
+
+  function makeMessage(role) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? '我' : 'AI';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    const answer = document.createElement('div');
+    answer.className = 'answer';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    bubble.append(answer, meta);
+    wrap.append(avatar, bubble);
+    messagesEl.appendChild(wrap);
+    scrollToBottom();
+    return { wrap, bubble, answer, meta };
+  }
+
+  function typing() {
+    const span = document.createElement('span');
+    span.className = 'typing';
+    span.innerHTML = '<i></i><i></i><i></i>';
+    return span;
+  }
+
+  function addUser(text) {
+    const m = makeMessage('user');
+    m.answer.textContent = text;
+  }
+
+  function addAssistantPlaceholder() {
+    const m = makeMessage('assistant');
+    m.answer.appendChild(typing());
+    return m;
+  }
+
+  function clearTyping(m) {
+    m.answer.textContent = '';
+  }
+
+  function verdictBadge(verdict) {
+    const span = document.createElement('span');
+    span.className = 'verdict ' + (verdict || 'other');
+    span.textContent = VERDICT_LABELS[verdict] || verdict || '其他';
+    return span;
+  }
+
+  function updateSlots(slots) {
+    slotsEl.innerHTML = '';
+    const entries = Object.entries(slots || {});
+    if (!entries.length) {
+      const span = document.createElement('span');
+      span.className = 'muted';
+      span.textContent = '暂无槽位';
+      slotsEl.appendChild(span);
+      return;
+    }
+    for (const [key, item] of entries) {
+      const value = item && typeof item === 'object' ? item.value : item;
+      if (!value) continue;
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = (SLOT_LABELS[key] || key) + '：';
+      const b = document.createElement('b');
+      b.textContent = VALUE_LABELS[value] || value;
+      chip.appendChild(b);
+      slotsEl.appendChild(chip);
+    }
+    if (!slotsEl.children.length) {
+      const span = document.createElement('span');
+      span.className = 'muted';
+      span.textContent = '暂无槽位';
+      slotsEl.appendChild(span);
+    }
+  }
+
+  function renderMeta(m, payload, raw) {
+    m.meta.innerHTML = '';
+    if (payload.verdict) m.meta.appendChild(verdictBadge(payload.verdict));
+    if (payload.mode) {
+      const mode = document.createElement('span');
+      mode.textContent = payload.mode === 'full' ? 'LLM 完整模式' : '规则降级模式';
+      m.meta.appendChild(mode);
+    }
+    if (payload.fallback) {
+      const fallback = document.createElement('span');
+      fallback.className = 'error';
+      fallback.textContent = '流式校验失败，已回退模板';
+      m.meta.appendChild(fallback);
+    }
+    const citations = payload.citations || [];
+    if (citations.length) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = '依据（' + citations.length + '）';
+      details.appendChild(summary);
+      for (const c of citations) {
+        const div = document.createElement('div');
+        div.className = 'citation';
+        const title = document.createElement('b');
+        title.textContent = c.title || c.doc_id || '未命名来源';
+        div.appendChild(title);
+        if (c.clause) div.append(' ' + c.clause);
+        if (c.sample) {
+          const sample = document.createElement('span');
+          sample.className = 'sample';
+          sample.textContent = '示例';
+          div.appendChild(sample);
+        }
+        if (c.quote) {
+          const quote = document.createElement('div');
+          quote.className = 'quote';
+          quote.textContent = c.quote;
+          div.appendChild(quote);
+        }
+        details.appendChild(div);
+      }
+      m.meta.appendChild(details);
+    }
+    if (debugToggle.checked && raw) {
+      const details = document.createElement('details');
+      details.className = 'debug';
+      const summary = document.createElement('summary');
+      summary.textContent = '调试信息';
+      const pre = document.createElement('pre');
+      pre.textContent = JSON.stringify(raw, null, 2);
+      details.append(summary, pre);
+      m.meta.appendChild(details);
+    }
+    updateSlots(payload.state && payload.state.slots);
+    scrollToBottom();
+  }
+
+  async function fetchJSON(url, options) {
+    const resp = await fetch(url, options);
+    let data = null;
+    try { data = await resp.json(); } catch (e) { data = null; }
+    if (!resp.ok) {
+      const msg = data && data.detail ? data.detail : ('HTTP ' + resp.status);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    if (sendBtn.disabled) return;
+    inputEl.value = '';
+    addUser(text);
+    const m = addAssistantPlaceholder();
+    sendBtn.disabled = true;
+    sendBtn.textContent = '回复中…';
+    try {
+      if (streamToggle.checked) {
+        await streamChat(text, m);
+      } else {
+        const data = await fetchJSON('/v1/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message: text })
+        });
+        clearTyping(m);
+        m.answer.textContent = data.reply || '';
+        renderMeta(m, data, data);
+      }
+      setStatus('ok', '在线', modeBadge.textContent === '完整模式' ? 'full' : 'degraded');
+    } catch (err) {
+      clearTyping(m);
+      m.answer.textContent = '请求失败：' + (err.message || '未知错误');
+      m.answer.classList.add('error');
+      setStatus('bad', '连接异常');
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = '发送';
+      inputEl.focus();
+      scrollToBottom();
+    }
+  }
+
+  async function streamChat(text, m) {
+    const resp = await fetch('/v1/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, message: text })
+    });
+    if (!resp.ok) {
+      let detail = 'HTTP ' + resp.status;
+      try { const j = await resp.json(); detail = j.detail || detail; } catch (e) {}
+      throw new Error(detail);
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let dataPayload = null;
+    let started = false;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const chunks = buffer.split('\n\n');
+      buffer = chunks.pop();
+      for (const chunk of chunks) {
+        let event = 'message';
+        let data = '';
+        for (const line of chunk.split('\n')) {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) data += line.slice(5).trim();
+        }
+        if (!data) continue;
+        let payload;
+        try { payload = JSON.parse(data); } catch (e) { continue; }
+        if (event === 'meta') {
+          m.meta.innerHTML = '';
+          const trace = document.createElement('span');
+          trace.textContent = 'trace ' + (payload.trace_id || '').slice(0, 8);
+          m.meta.appendChild(trace);
+        } else if (event === 'delta') {
+          if (!started) { clearTyping(m); started = true; }
+          m.answer.textContent += payload.text || '';
+          scrollToBottom();
+        } else if (event === 'reset') {
+          m.answer.textContent = '';
+          started = true;
+        } else if (event === 'done') {
+          dataPayload = payload;
+        }
+      }
+    }
+    if (!started) clearTyping(m);
+    if (dataPayload) renderMeta(m, dataPayload, dataPayload);
+  }
+
+  async function resetSession() {
+    try {
+      await fetch('/v1/session/' + encodeURIComponent(sessionId) + '/reset', { method: 'POST' });
+    } catch (e) {}
+    messagesEl.innerHTML = '';
+    const welcome = document.createElement('div');
+    welcome.className = 'welcome';
+    welcome.innerHTML = '<strong>会话已重置</strong>可以重新问一句“我能不能取”。';
+    messagesEl.appendChild(welcome);
+    updateSlots({});
+    inputEl.focus();
+  }
+
+  function renderPrompts() {
+    const box = $('prompts');
+    box.innerHTML = '';
+    for (const p of prompts) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prompt';
+      btn.textContent = p;
+      btn.addEventListener('click', () => {
+        inputEl.value = p;
+        inputEl.focus();
+        sendMessage();
+      });
+      box.appendChild(btn);
+    }
+  }
+
+  async function init() {
+    renderPrompts();
+    streamToggle.addEventListener('change', () => localStorage.setItem('hfa-stream', streamToggle.checked ? '1' : '0'));
+    debugToggle.addEventListener('change', () => localStorage.setItem('hfa-debug', debugToggle.checked ? '1' : '0'));
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    resetBtns.forEach(b => b.addEventListener('click', resetSession));
+    try {
+      const [ready, version] = await Promise.all([
+        fetchJSON('/readyz'),
+        fetchJSON('/v1/version')
+      ]);
+      setStatus('ok', '在线', ready.llm_mode);
+      modeBadge.textContent = ready.llm_mode === 'full' ? '完整模式' : '降级模式';
+      modeBadge.title = version.version ? ('v' + version.version) : '';
+    } catch (e) {
+      setStatus('bad', '服务未连接');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

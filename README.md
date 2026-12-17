@@ -24,7 +24,7 @@ GitHub 镜像：https://github.com/765227120/housing-fund-agent
 - **上下文**：跟踪 `pending_slots` / `unknown_slots`，不把无关问题套用旧结论；用户回答“不清楚”时给条件分支，不反复追问。
 - **边界控制**：金额问题不承诺具体金额；越界查询个人账户直接拒答；收费代办/包过/伪造/冒用先拦截。
 - **安全**：会话内容做 PII 脱敏；按 session 限流；响应带 `X-Trace-Id`。
-- **评测**：110 条原型自测集、33 项单测、朴素关键词基线和同模型基线脚本；高风险题有人工复核队列。
+- **评测**：110 条原型自测集、34 项单测、朴素关键词基线和同模型基线脚本；高风险题有人工复核队列。
 - **检索**：BM25 + hashing 向量 + 轻量 rerank，支持 `RETRIEVAL_MODE=hybrid|bm25|vector`。
 - **流式**：SSE 支持 `meta/delta/done`；配置 LLM 后，解释类回答可走真实 token 流，校验失败自动回退模板。
 
@@ -39,7 +39,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-打开 `http://127.0.0.1:8000/docs` 查看接口。
+打开 `http://127.0.0.1:8000/ui/` 使用聊天验证页面；`http://127.0.0.1:8000/docs` 查看接口。
+
+前端页面是单文件 `app/static/index.html`，不依赖构建工具，支持 SSE 流式、引用折叠、槽位和调试信息。
 
 ### 对话示例
 

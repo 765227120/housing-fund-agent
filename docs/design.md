@@ -42,6 +42,7 @@ FastAPI 接入（鉴权、限流、幂等、协议适配）
 | `app/store/session.py` | SQLite 会话、消息、trace |
 | `app/service.py` | 对话编排、降级、会话状态 |
 | `app/api/` | `/v1/chat`、`/v1/chat/stream`、主办方适配、健康检查、版本与指标 |
+| `app/static/` | 单文件聊天页面 `/ui/`，支持 SSE、引用、槽位和调试信息 |
 
 ## 4. 数据模型
 

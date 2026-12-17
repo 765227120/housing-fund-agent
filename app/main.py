@@ -3,6 +3,8 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.api.routes import router
 from app.config import settings
@@ -24,6 +26,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(router)
+app.mount("/ui", StaticFiles(directory=Path(__file__).resolve().parent / "static", html=True), name="ui")
 
 
 @app.get("/")
@@ -31,6 +34,7 @@ def root() -> dict:
     return {
         "name": settings.app_name,
         "docs": "/docs",
+        "ui": "/ui/",
         "health": "/healthz",
         "ready": "/readyz",
         "notice": "当前为原型示例知识库，正式使用前必须核验官方政策原文。",
