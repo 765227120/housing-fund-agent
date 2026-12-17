@@ -60,7 +60,7 @@ curl http://127.0.0.1:8000/readyz
 /Users/boom/Desktop/国数竞赛/离退休公积金提取政策咨询智能体_boomTeam_参赛方案_含产出_终版.docx
 ```
 
-约 185KB，DOCX，低于 50MB。如果平台只收 PDF，用 Word/WPS 另存为 PDF。
+约 192KB，DOCX，低于 50MB。如果平台只收 PDF，用 Word/WPS 另存为 PDF。
 
 ## 提交前检查
 
@@ -70,7 +70,7 @@ curl http://127.0.0.1:8000/readyz
 - [x] 镜像有 amd64/arm64 两个平台
 - [ ] 技术文档 DOCX 上传
 - [ ] 团队名与技术文档封面一致（boomTeam）
-- [x] 示例数据声明保留
+- [x] 示例/官方核验状态已标注：8 城市已核验，杭州、武汉待核验
 - [x] 无 `.env`、API Key、身份证号/手机号/账号等敏感信息
 
 ## 备注
