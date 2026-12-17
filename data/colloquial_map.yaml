@@ -6,6 +6,10 @@ city:
   chengdu: [成都]
   hangzhou: [杭州]
   wuhan: [武汉]
+  nanjing: [南京]
+  suzhou: [苏州]
+  tianjin: [天津]
+  xian: [西安]
 
 retirement_status:
   completed: [已经退休, 已退休, 办完退休, 退休手续办完, 退休手续办好了, 领退休金了, 退休了, 退休好几年, 退休多年, 早就退休, 已办退休]

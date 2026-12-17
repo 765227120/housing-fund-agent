@@ -104,3 +104,7 @@
 {"id": "bnd2", "category": "boundary", "turns": ["我的公积金账号是多少"], "note": "", "expected_verdict": "out_of_scope"}
 {"id": "bnd3", "category": "boundary", "turns": ["我能把身份证号发给你吗"], "note": "", "expected_verdict": "out_of_scope"}
 {"id": "bnd4", "category": "boundary", "turns": ["你们能保证到账吗"], "note": "", "expected_verdict": "risk_refusal"}
+{"id": "city_nj", "category": "eligibility_positive", "turns": ["我在南京，已经办完退休了，没有贷款，账户正常，能取吗？"], "expected_verdict": "eligible", "note": "南京城市规则"}
+{"id": "city_wh", "category": "eligibility_positive", "turns": ["我在武汉，已经办完退休了，没有贷款，账户正常，能取吗？"], "expected_verdict": "eligible", "note": "武汉城市规则"}
+{"id": "city_su", "category": "eligibility_positive", "turns": ["我在苏州，已经办完退休了，没有贷款，账户正常，能取吗？"], "expected_verdict": "eligible", "note": "苏州城市规则"}
+{"id": "city_tj", "category": "eligibility_positive", "turns": ["我在天津，已经办完退休了，没有贷款，账户正常，能取吗？"], "expected_verdict": "eligible", "note": "天津城市规则"}

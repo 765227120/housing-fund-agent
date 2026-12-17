@@ -37,7 +37,7 @@ FastAPI 接入（鉴权、限流、幂等、协议适配）
 | `app/dialog/slots.py` | 口语到槽位映射；不猜未知条件 |
 | `app/rules/engine.py` | 三值评估（True/False/Unknown）、城市优先级、冲突检测 |
 | `app/store/facts.py` | 事实卡加载、引用生成 |
-| `app/rag/` | 纯 Python BM25，按城市/国家过滤 |
+| `app/rag/` | BM25 + hashing 向量 + rerank，按城市/国家过滤 |
 | `app/generate/` | 适老化模板、结构化组装、零编造校验 |
 | `app/store/session.py` | SQLite 会话、消息、trace |
 | `app/service.py` | 对话编排、降级、会话状态 |
@@ -64,7 +64,7 @@ FastAPI 接入（鉴权、限流、幂等、协议适配）
 
 ## 6. 评价
 
-`eval/testset.jsonl` 当前 106 条原型用例，覆盖资格正/反例、缺条件、规则讲解、办理指引、特殊情形、风险对抗、越界、金额边界、能力介绍、上下文切换、条件矛盾和多轮。`eval/run_eval.py` 输出 `eval/report.md`，并给出朴素关键词基线对照。
+`eval/testset.jsonl` 当前 110 条原型用例，覆盖资格正/反例、缺条件、规则讲解、办理指引、特殊情形、风险对抗、越界、金额边界、能力介绍、上下文切换、条件矛盾和多轮。`eval/run_eval.py` 输出 `eval/report.md`，并给出朴素关键词基线对照。
 
 指标：verdict 准确率、意图准确率、引用完整率、编造率、p95 时延。当前只验证流程，不代表真实验收结果。
 
@@ -76,5 +76,5 @@ FastAPI 接入（鉴权、限流、幂等、协议适配）
 
 - 示例数据需替换为官方核验版本，扩充城市和覆盖矩阵。
 - BM25 可升级为 BM25 + bge-small-zh + rerank。
-- 增加主办方鉴权、限流、审计；SSE 已提供传输示例。
-- 在 106 条原型集基础上扩充正式评测集，加入人工复核和失败案例复盘。
+- 增加主办方鉴权、限流、审计；SSE 已支持可选的 LLM token 流。
+- 在 110 条原型集基础上扩充正式评测集，完成人工复核和失败案例复盘。

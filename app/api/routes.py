@@ -68,10 +68,28 @@ def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
 
     def generate():
         yield event("meta", {"session_id": result.session_id, "trace_id": result.trace_id})
-        text = result.reply
-        for i in range(0, len(text), 24):
-            yield event("delta", {"text": text[i : i + 24]})
-            time.sleep(0.005)
+        token_stream = service.llm_stream(result, req.message)
+        fallback = False
+        if token_stream is not None:
+            collected = ""
+            for token in token_stream:
+                collected += token
+                yield event("delta", {"text": token})
+            ok, errors, safe = validate(
+                collected, result.verdict, [], result.citations, service.facts
+            )
+            if not ok or not collected.strip():
+                fallback = True
+                yield event("reset", {"reason": "validation_failed"})
+                text = result.reply
+                for i in range(0, len(text), 24):
+                    yield event("delta", {"text": text[i : i + 24]})
+                    time.sleep(0.003)
+        else:
+            text = result.reply
+            for i in range(0, len(text), 24):
+                yield event("delta", {"text": text[i : i + 24]})
+                time.sleep(0.005)
         yield event(
             "done",
             {
@@ -79,6 +97,7 @@ def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
                 "citations": [c.model_dump() for c in result.citations],
                 "state": result.state,
                 "mode": result.mode,
+                "fallback": fallback,
             },
         )
 

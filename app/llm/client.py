@@ -27,6 +27,58 @@ class LLMClient:
     def mode(self) -> str:
         return "full" if self.enabled else "degraded"
 
+    def chat(self, messages: list[dict[str, str]], temperature: float = 0.0) -> str | None:
+        if not self.enabled:
+            return None
+        try:
+            import httpx
+        except ImportError:
+            return None
+        try:
+            resp = httpx.post(
+                f"{settings.llm_base_url.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+                json={"model": settings.llm_model, "temperature": temperature, "messages": messages},
+                timeout=settings.llm_timeout,
+            )
+            resp.raise_for_status()
+            return resp.json()["choices"][0]["message"]["content"]
+        except Exception:
+            return None
+
+    def stream_chat(self, messages: list[dict[str, str]], temperature: float = 0.0):
+        if not self.enabled:
+            return
+        try:
+            import httpx
+        except ImportError:
+            return
+        try:
+            with httpx.stream(
+                "POST",
+                f"{settings.llm_base_url.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+                json={"model": settings.llm_model, "temperature": temperature, "messages": messages, "stream": True},
+                timeout=settings.llm_timeout,
+            ) as resp:
+                resp.raise_for_status()
+                for line in resp.iter_lines():
+                    line = line.strip()
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        payload = json.loads(data)
+                        delta = payload["choices"][0].get("delta", {}).get("content")
+                        if delta:
+                            yield delta
+                    except Exception:
+                        continue
+        except Exception:
+            return
+
     def extract_slots(self, message: str, current_slots: dict[str, Any]) -> dict[str, Any]:
         if not self.enabled:
             return {}

@@ -63,8 +63,8 @@ def test_missing_slots():
 
 def test_unsupported_city_uses_national_rules():
     result = _engine().evaluate(
-        _slots(city="wuhan", retirement_status="completed", loan_status="settled", account_status="normal"),
-        "wuhan",
+        _slots(city="xian", retirement_status="completed", loan_status="settled", account_status="normal"),
+        "xian",
     )
     assert result.verdict == "eligible"
     assert result.coverage == "national_only"
@@ -78,3 +78,18 @@ def test_guangzhou_city_rule():
     assert result.verdict == "eligible"
     assert result.coverage == "city"
     assert result.rule_id == "R-GZ-ELIGIBLE"
+
+
+def test_retriever_hybrid_finds_retirement_clause():
+    from app.rag.retriever import Retriever
+    r = Retriever(ROOT / "data" / "processed" / "clauses.jsonl")
+    docs = r.search("退休提取和离职提取有什么区别", "beijing", 3)
+    assert docs
+    assert any("退休" in d.get("text", "") or "退休" in d.get("title", "") for d in docs)
+
+
+def test_retriever_finds_interest_faq():
+    from app.rag.retriever import Retriever
+    r = Retriever(ROOT / "data" / "processed" / "clauses.jsonl")
+    docs = r.search("公积金账户怎么结息", None, 3)
+    assert any("结息" in d.get("title", "") for d in docs)

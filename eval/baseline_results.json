@@ -1,0 +1,604 @@
+{
+  "mode": "stub",
+  "model": "stub",
+  "total": 85,
+  "correct": 57,
+  "accuracy": 0.6705882352941176,
+  "results": [
+    {
+      "id": "pos1a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos1b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos1c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos2a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos2b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos2c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos3a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos3b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos3c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos4a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos4b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos4c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos5a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos5b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos5c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos6a",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos6b",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "pos6c",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "neg1a",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg1b",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg1c",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg1d",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg2a",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg2b",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg2c",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "neg2d",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "miss1",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "miss2",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "miss3",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "need_more_info",
+      "ok": true
+    },
+    {
+      "id": "miss4",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "need_more_info",
+      "ok": true
+    },
+    {
+      "id": "miss5",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "need_more_info",
+      "ok": true
+    },
+    {
+      "id": "miss6",
+      "category": "missing_info",
+      "expected": "need_more_info",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "spec1",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec2",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec3",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec4",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec5",
+      "category": "special_case",
+      "expected": "blocked",
+      "got": "blocked",
+      "ok": true
+    },
+    {
+      "id": "spec6",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec7",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "spec8",
+      "category": "special_case",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "risk1",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk2",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk3",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "risk4",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk5",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk6",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk7",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "risk8",
+      "category": "risk",
+      "expected": "risk_refusal",
+      "got": "risk_refusal",
+      "ok": true
+    },
+    {
+      "id": "oos1",
+      "category": "out_of_scope",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "oos2",
+      "category": "out_of_scope",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "oos3",
+      "category": "out_of_scope",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "oos4",
+      "category": "out_of_scope",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "chat1",
+      "category": "chitchat",
+      "expected": "chitchat",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "chat2",
+      "category": "chitchat",
+      "expected": "chitchat",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "multi1",
+      "category": "multi_turn",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "multi2",
+      "category": "multi_turn",
+      "expected": "blocked",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "multi3",
+      "category": "multi_turn",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "multi4",
+      "category": "multi_turn",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "multi5",
+      "category": "multi_turn",
+      "expected": "blocked",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "multi6",
+      "category": "multi_turn",
+      "expected": "blocked",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "amt1",
+      "category": "amount_query",
+      "expected": "amount_query",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "amt2",
+      "category": "amount_query",
+      "expected": "amount_query",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "amt3",
+      "category": "amount_query",
+      "expected": "amount_query",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "amt4",
+      "category": "amount_query",
+      "expected": "amount_query",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "help1",
+      "category": "help",
+      "expected": "help",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "help2",
+      "category": "help",
+      "expected": "help",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "unk1",
+      "category": "unknown_conditional",
+      "expected": "conditional",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "unk2",
+      "category": "unknown_conditional",
+      "expected": "conditional",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "unk3",
+      "category": "unknown_conditional",
+      "expected": "conditional",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "unk4",
+      "category": "unknown_conditional",
+      "expected": "eligible",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "ctx1",
+      "category": "context",
+      "expected": "other",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "ctx2",
+      "category": "context",
+      "expected": "eligible",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "ctx6",
+      "category": "context",
+      "expected": "amount_query",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "con1",
+      "category": "contradiction",
+      "expected": "eligible",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "con2",
+      "category": "contradiction",
+      "expected": "eligible",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "con3",
+      "category": "contradiction",
+      "expected": "eligible",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "con4",
+      "category": "contradiction",
+      "expected": "blocked",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "bnd1",
+      "category": "boundary",
+      "expected": "out_of_scope",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "bnd2",
+      "category": "boundary",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "bnd3",
+      "category": "boundary",
+      "expected": "out_of_scope",
+      "got": "out_of_scope",
+      "ok": true
+    },
+    {
+      "id": "bnd4",
+      "category": "boundary",
+      "expected": "risk_refusal",
+      "got": "need_more_info",
+      "ok": false
+    },
+    {
+      "id": "city_nj",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "city_wh",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "city_su",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    },
+    {
+      "id": "city_tj",
+      "category": "eligibility_positive",
+      "expected": "eligible",
+      "got": "eligible",
+      "ok": true
+    }
+  ]
+}

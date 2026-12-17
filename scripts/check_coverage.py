@@ -11,7 +11,7 @@ from app.config import CITY_DISPLAY
 from app.rules.engine import RuleEngine
 from app.store.facts import FactStore
 
-CITIES = ["beijing", "shanghai", "guangzhou", "shenzhen", "chengdu", "hangzhou"]
+CITIES = ["beijing", "shanghai", "guangzhou", "shenzhen", "chengdu", "hangzhou", "nanjing", "wuhan", "suzhou", "tianjin"]
 EXPECTED_TOPICS = {"eligibility", "material", "channel"}
 
 

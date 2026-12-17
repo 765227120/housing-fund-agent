@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.config import settings
 from app.rag.index import BM25Index
+from app.rag.rerank import rerank
+from app.rag.vector import HashingVectorIndex
 
 
 class Retriever:
@@ -11,6 +14,7 @@ class Retriever:
         self.clauses_path = clauses_path
         self.clauses = self._load()
         self.index = BM25Index(self.clauses)
+        self.vector_index = HashingVectorIndex(self.clauses)
 
     def _load(self) -> list[dict]:
         docs: list[dict] = []
@@ -22,7 +26,20 @@ class Retriever:
         return docs
 
     def search(self, query: str, region: str | None, top_k: int = 4) -> list[dict]:
-        return [doc for _, doc in self.index.search(query, region, top_k)]
+        mode = getattr(settings, "retrieval_mode", "hybrid")
+        bm25 = self.index.search(query, region, max(top_k, 8))
+        if mode == "bm25":
+            return [doc for _, doc in bm25[:top_k]]
+        vector = self.vector_index.search(query, region, max(top_k, 8))
+        if mode == "vector":
+            return [doc for _, doc in vector[:top_k]]
+        bm25_scores = {doc.get("clause_id", ""): score for score, doc in bm25}
+        vector_scores = {doc.get("clause_id", ""): score for score, doc in vector}
+        merged: dict[str, dict] = {}
+        for _, doc in bm25 + vector:
+            merged[doc.get("clause_id", "")] = doc
+        ranked = rerank(query, list(merged.values()), bm25_scores, vector_scores, region)
+        return ranked[:top_k]
 
     def get(self, clause_id: str) -> dict | None:
         for clause in self.clauses:

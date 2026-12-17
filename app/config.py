@@ -14,12 +14,13 @@ def _env_bool(name: str, default: bool = False) -> bool:
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "housing-fund-agent"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("DATA_DIR", ROOT / "data")))
     db_path: Path = field(default_factory=lambda: Path(os.getenv("SESSION_DB", ROOT / "data" / "sessions.db")))
     max_input_chars: int = int(os.getenv("MAX_INPUT_CHARS", "1000"))
     session_ttl_hours: int = int(os.getenv("SESSION_TTL_HOURS", "24"))
     top_k: int = int(os.getenv("TOP_K", "4"))
+    retrieval_mode: str = os.getenv("RETRIEVAL_MODE", "hybrid")
     rate_limit_per_min: int = int(os.getenv("RATE_LIMIT_PER_MIN", "60"))
     llm_enabled: bool = field(default_factory=lambda: _env_bool("LLM_ENABLED", False))
     llm_base_url: str = field(default_factory=lambda: os.getenv("LLM_BASE_URL", "http://127.0.0.1:8001/v1"))
@@ -38,6 +39,10 @@ CITY_DISPLAY = {
     "chengdu": "成都",
     "hangzhou": "杭州",
     "wuhan": "武汉",
+    "nanjing": "南京",
+    "suzhou": "苏州",
+    "tianjin": "天津",
+    "xian": "西安",
 }
 
 SLOT_QUESTIONS = {

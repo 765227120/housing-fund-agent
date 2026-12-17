@@ -125,6 +125,23 @@ class ChatService:
         facts = [f for f in (self.facts.get(fid) for fid in ids) if f]
         return facts, self.facts.citations(ids)
 
+    def llm_stream(self, result: ChatResponse, message: str):
+        """Stream a low-risk answer through the LLM without changing facts.
+
+        High-risk verdicts stay on the validated template. The caller must
+        re-validate the complete LLM output and fall back if it drifts.
+        """
+        if not self.llm.enabled or result.verdict not in {"rule_explain", "help", "other"}:
+            return None
+        system = (
+            "你是公积金政策咨询助手。只润色下面的回答，不得新增或修改事实、数字、日期、"
+            "条款、URL、结论和引用；保持原意，直接输出润色后的完整回答。"
+        )
+        return self.llm.stream_chat([
+            {"role": "system", "content": system},
+            {"role": "user", "content": result.reply},
+        ])
+
     def reset(self, session_id: str) -> None:
         self.sessions.reset(session_id)
         self._last_requests.pop(session_id, None)
