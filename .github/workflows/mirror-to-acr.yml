@@ -1,0 +1,44 @@
+name: mirror-to-acr
+
+on:
+  workflow_dispatch:
+    inputs:
+      acr_registry:
+        description: "ACR registry host，例如 registry.cn-hangzhou.aliyuncs.com"
+        required: true
+        default: "registry.cn-hangzhou.aliyuncs.com"
+      acr_namespace:
+        description: "ACR 命名空间，例如 boomteam"
+        required: true
+        default: "boomteam"
+      source_image:
+        description: "源镜像"
+        required: true
+        default: "ghcr.io/765227120/housing-fund-agent:latest"
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - name: Login ACR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ inputs.acr_registry }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - name: Copy multi-arch image to ACR
+        env:
+          ACR_REGISTRY: ${{ inputs.acr_registry }}
+          ACR_NAMESPACE: ${{ inputs.acr_namespace }}
+          SOURCE_IMAGE: ${{ inputs.source_image }}
+        run: |
+          DST="${ACR_REGISTRY}/${ACR_NAMESPACE}/housing-fund-agent"
+          docker buildx imagetools create \
+            --tag "${DST}:latest" \
+            --tag "${DST}:v0.3.0" \
+            "${SOURCE_IMAGE}"
+          docker buildx imagetools inspect "${DST}:latest"
