@@ -4,9 +4,9 @@
 GitHub 镜像：https://github.com/765227120/housing-fund-agent
 容器镜像：ghcr.io/765227120/housing-fund-agent:latest
 
-国数立方・数据资源开发利用共创平台参赛原型，团队：boomTeam。
+国数立方・数据资源开发利用共创平台参赛原型，团队：boomTeam。当前版本：v0.3.0。
 
-> **重要**：当前 `data/` 下的政策条款、事实卡和规则均为**示例数据**，用于验证流程、规则和评测，不构成政策依据。示例覆盖全国 + 北京、上海、广州、深圳、成都、杭州；武汉用于验证“城市未收录”分支。正式提交或上线前，必须逐条对照国家法律法规数据库、缴存城市公积金中心官网/官方指南核验，并替换 `data/sources.csv`、`data/processed/clauses.jsonl`、`data/processed/facts.jsonl`、`data/rules/*.yaml`。
+> **重要**：当前 `data/` 下的政策条款、事实卡和规则均为**示例数据**，用于验证流程、规则和评测，不构成政策依据。示例覆盖全国 + 北京、上海、广州、深圳、成都、杭州、南京、武汉、苏州、天津；西安用于验证“城市未收录”分支。正式提交或上线前，必须逐条对照国家法律法规数据库、缴存城市公积金中心官网/官方指南核验，并替换 `data/sources.csv`、`data/processed/clauses.jsonl`、`data/processed/facts.jsonl`、`data/rules/*.yaml`。
 
 ## 它解决什么
 
