@@ -4,7 +4,7 @@
       "source_id": "NAT-REG-350-2019",
       "name": "住房公积金管理条例",
       "publisher": "国务院",
-      "url": "https://flk.npc.gov.cn/",
+      "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1222",
       "access_method": "public_web",
       "fetched_at": "2026-12-15",
       "version_no": "pending",
@@ -14,7 +14,7 @@
       "region": "national",
       "doc_type": "行政法规",
       "sha256": "pending",
-      "notes": "示例来源，需替换为官方快照；官方门户已登记，条款待人工核验",
+      "notes": "示例来源，需替换为官方快照；官方门户已登记，条款待人工核验；2026 年第三次修订，第二十四条序号以现行官方文本为准",
       "verification_status": "needs_review",
       "url_status": "http_200"
     },
@@ -68,8 +68,8 @@
       "region": "beijing",
       "doc_type": "办事指南",
       "sha256": "pending",
-      "notes": "示例口径，需替换；官方门户已登记，条款待人工核验",
-      "verification_status": "needs_review",
+      "notes": "示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 根据北京公积金官网操作指南核验",
+      "verification_status": "verified",
       "url_status": "http_200"
     },
     {
@@ -86,8 +86,8 @@
       "region": "shanghai",
       "doc_type": "办事指南",
       "sha256": "pending",
-      "notes": "示例口径，需替换；官方门户已登记，条款待人工核验",
-      "verification_status": "needs_review",
+      "notes": "示例口径，需替换；官方门户已登记，条款待人工核验；2026-12-17 根据上海一网通办办事指南核验",
+      "verification_status": "verified",
       "url_status": "http_000"
     },
     {
@@ -304,7 +304,7 @@
       "sha256": "pending",
       "notes": "官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验",
       "verification_status": "needs_review",
-      "url_status": "http_000"
+      "url_status": "http_200"
     },
     {
       "source_id": "SAMPLE-TJ-RETIRE-001",
@@ -323,7 +323,61 @@
       "notes": "官方门户已登记，条款待人工核验；官方门户已登记，条款待人工核验",
       "verification_status": "needs_review",
       "url_status": "http_200"
+    },
+    {
+      "source_id": "SAMPLE-NAT-SEAL-001",
+      "name": "退休销户提取账户状态（示例）",
+      "publisher": "待补充",
+      "url": "https://gjj.beijing.gov.cn/web/zwfw5/386727/386730/386732/676591/index.html",
+      "access_method": "public_web",
+      "fetched_at": "2026-12-17",
+      "version_no": "pending",
+      "effective_date": "2026-12-17",
+      "license": "public",
+      "allowed_use": "仅原型演示",
+      "region": "national",
+      "doc_type": "办事指南",
+      "sha256": "pending",
+      "notes": "综合北京/上海官方指南；其他城市待核验",
+      "verification_status": "needs_review",
+      "url_status": "http_200"
+    },
+    {
+      "source_id": "SAMPLE-NAT-XPROV-001",
+      "name": "异地缴存与转移接续（示例）",
+      "publisher": "待补充",
+      "url": "https://www.gov.cn/",
+      "access_method": "public_web",
+      "fetched_at": "2026-12-17",
+      "version_no": "pending",
+      "effective_date": "pending",
+      "license": "public",
+      "allowed_use": "仅原型演示",
+      "region": "national",
+      "doc_type": "办事指南",
+      "sha256": "pending",
+      "notes": "需住建部/两地中心官方说明",
+      "verification_status": "needs_review",
+      "url_status": "http_200"
+    },
+    {
+      "source_id": "SAMPLE-NAT-UNIT-001",
+      "name": "单位灭失与长期封存（示例）",
+      "publisher": "待补充",
+      "url": "https://www.gov.cn/",
+      "access_method": "public_web",
+      "fetched_at": "2026-12-17",
+      "version_no": "pending",
+      "effective_date": "pending",
+      "license": "public",
+      "allowed_use": "仅原型演示",
+      "region": "national",
+      "doc_type": "办事指南",
+      "sha256": "pending",
+      "notes": "需当地中心官方说明",
+      "verification_status": "needs_review",
+      "url_status": "http_200"
     }
   ],
-  "unverified": 18
+  "unverified": 19
 }

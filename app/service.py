@@ -228,6 +228,9 @@ class ChatService:
         if intent == "amount_query":
             region = slot_value(state["slots"], "city")
             facts, citations = self._facts_for_region(region, {"channel"})
+            interest = self.facts.get("SAMPLE-FAQ-INTEREST")
+            if interest:
+                citations += self.facts.citations(["SAMPLE-FAQ-INTEREST"])
             reply = render_amount_boundary(state["slots"], citations)
             return self._finish(session_id, state, intent, "amount_query", reply, citations, trace)
 
@@ -258,10 +261,12 @@ class ChatService:
 
         # Continue the pending flow only when the user actually adds a condition
         # or answers the slot question. Unrelated messages must not reuse old slots.
+        explain_cue = any(cue in message for cue in ["什么意思", "是什么", "区别", "为什么", "规定", "怎么算"])
         if updates and set(updates) <= {"applicant", "channel_pref"} and intent in {"other", "special_case"}:
             intent = "procedure_guide"
             trace["intent"] = intent
-        elif intent == "other" and (updates or (pending_slots and _looks_like_answer(message))):
+        elif intent in {"other", "rule_explain"} and not explain_cue and (updates or (pending_slots and _looks_like_answer(message))):
+            # "没有贷款，账户封存" is a slot answer, not an explanation request.
             intent = state.get("pending_intent") or "eligibility_check"
             trace["intent"] = intent
 

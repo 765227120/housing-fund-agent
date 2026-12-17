@@ -17,7 +17,7 @@ def _engine():
 
 def test_beijing_eligible():
     result = _engine().evaluate(
-        _slots(city="beijing", retirement_status="completed", loan_status="settled", account_status="normal"),
+        _slots(city="beijing", retirement_status="completed", loan_status="settled", account_status="sealed"),
         "beijing",
     )
     assert result.verdict == "eligible"
@@ -27,7 +27,7 @@ def test_beijing_eligible():
 
 def test_loan_blocker_overrides_city_rule():
     result = _engine().evaluate(
-        _slots(city="beijing", retirement_status="completed", loan_status="unsettled", account_status="normal"),
+        _slots(city="beijing", retirement_status="completed", loan_status="unsettled", account_status="sealed"),
         "beijing",
     )
     assert result.verdict == "blocked"
@@ -45,7 +45,7 @@ def test_frozen_blocker():
 
 def test_not_retired():
     result = _engine().evaluate(
-        _slots(city="beijing", retirement_status="not_retired", loan_status="settled", account_status="normal"),
+        _slots(city="beijing", retirement_status="not_retired", loan_status="settled", account_status="sealed"),
         "beijing",
     )
     assert result.verdict == "blocked"
@@ -63,7 +63,7 @@ def test_missing_slots():
 
 def test_unsupported_city_uses_national_rules():
     result = _engine().evaluate(
-        _slots(city="xian", retirement_status="completed", loan_status="settled", account_status="normal"),
+        _slots(city="xian", retirement_status="completed", loan_status="settled", account_status="sealed"),
         "xian",
     )
     assert result.verdict == "eligible"
@@ -72,7 +72,7 @@ def test_unsupported_city_uses_national_rules():
 
 def test_guangzhou_city_rule():
     result = _engine().evaluate(
-        _slots(city="guangzhou", retirement_status="completed", loan_status="settled", account_status="normal"),
+        _slots(city="guangzhou", retirement_status="completed", loan_status="settled", account_status="sealed"),
         "guangzhou",
     )
     assert result.verdict == "eligible"

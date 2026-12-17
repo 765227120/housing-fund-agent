@@ -24,7 +24,7 @@ GitHub 镜像：https://github.com/765227120/housing-fund-agent
 - **上下文**：跟踪 `pending_slots` / `unknown_slots`，不把无关问题套用旧结论；用户回答“不清楚”时给条件分支，不反复追问。
 - **边界控制**：金额问题不承诺具体金额；越界查询个人账户直接拒答；收费代办/包过/伪造/冒用先拦截。
 - **安全**：会话内容做 PII 脱敏；按 session 限流；响应带 `X-Trace-Id`。
-- **评测**：110 条原型自测集、34 项单测、朴素关键词基线和同模型基线脚本；高风险题有人工复核队列。
+- **评测**：114 条原型自测集、36 项单测、朴素关键词基线和同模型基线脚本；高风险题有人工复核队列。
 - **检索**：BM25 + hashing 向量 + 轻量 rerank，支持 `RETRIEVAL_MODE=hybrid|bm25|vector`。
 - **流式**：SSE 支持 `meta/delta/done`；配置 LLM 后，解释类回答可走真实 token 流，校验失败自动回退模板。
 
@@ -137,7 +137,7 @@ pytest -q
 python eval/run_eval.py
 ```
 
-`eval/run_eval.py` 会生成 `eval/report.md`。当前 110 条用例只验证流程和规则，不代表真实验收指标；报告同时给出朴素关键词基线的对照。
+`eval/run_eval.py` 会生成 `eval/report.md`。当前 114 条用例只验证流程和规则，不代表真实验收指标；报告同时给出朴素关键词基线的对照。
 
 ## 替换示例数据
 

@@ -11,6 +11,7 @@ rules:
       neq: unsettled
     - slot: account_status
       neq: frozen
+      eq: sealed
   then:
     verdict: eligible
     fact_refs:
@@ -19,6 +20,7 @@ rules:
     - SU-CHANNEL-001
     - NAT-LOAN-001
     - NAT-ACCOUNT-001
+    - NAT-SEAL-001
     checklist:
     - item: 已办理退休手续
       state: pass
@@ -26,6 +28,9 @@ rules:
     - item: 无未结清公积金贷款
       state: pass
       fact_id: NAT-LOAN-001
+    - item: 账户处于封存或停缴状态
+      state: pass
+      fact_id: NAT-SEAL-001
     - item: 账户未被冻结
       state: pass
       fact_id: NAT-ACCOUNT-001

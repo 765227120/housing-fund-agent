@@ -7,8 +7,8 @@
 | 城市/层级 | 官方入口 | 状态 |
 | --- | --- | --- |
 | 国家 | 司法部国家行政法规库：https://xzfg.moj.gov.cn/front/law/detail?LawID=1222 | 门户已登记；2026 年第三次修订，条文序号以现行官方文本为准 |
-| 北京 | https://gjj.beijing.gov.cn/ | 门户已登记，条款待核验 |
-| 上海 | https://www.shgjj.com/ | 门户已登记，条款待核验 |
+| 北京 | https://gjj.beijing.gov.cn/web/zwfw5/386727/386730/386732/676591/index.html | 2026-12-17 已按官方操作指南核验 |
+| 上海 | https://zwdt.sh.gov.cn/govPortals/bsfw/item/8834834d-d877-43e6-bedd-af0d06840fe2 | 2026-12-17 已按一网通办办事指南核验 |
 | 广州 | https://gjj.gz.gov.cn/ | 门户已登记，条款待核验 |
 | 深圳 | https://zjj.sz.gov.cn/ztfw/zfgjj/ | 门户已登记，条款待核验 |
 | 成都 | https://cdzfgjj.chengdu.gov.cn/ | 门户已登记，条款待核验 |

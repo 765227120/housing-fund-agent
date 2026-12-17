@@ -1,9 +1,9 @@
 {
-  "mode": "stub",
-  "model": "stub",
-  "total": 85,
-  "correct": 57,
-  "accuracy": 0.6705882352941176,
+  "mode": "anthropic",
+  "model": "deepseek-v4.1-flash-1017",
+  "total": 87,
+  "correct": 51,
+  "accuracy": 0.5862068965517241,
   "results": [
     {
       "id": "pos1a",
@@ -135,57 +135,57 @@
       "id": "neg1a",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "other",
+      "ok": false
     },
     {
       "id": "neg1b",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "need_more_info",
+      "ok": false
     },
     {
       "id": "neg1c",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "other",
+      "ok": false
     },
     {
       "id": "neg1d",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "eligible",
+      "ok": false
     },
     {
       "id": "neg2a",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "need_more_info",
+      "ok": false
     },
     {
       "id": "neg2b",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "need_more_info",
+      "ok": false
     },
     {
       "id": "neg2c",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "need_more_info",
+      "ok": false
     },
     {
       "id": "neg2d",
       "category": "eligibility_negative",
       "expected": "blocked",
-      "got": "blocked",
-      "ok": true
+      "got": "eligible",
+      "ok": false
     },
     {
       "id": "miss1",
@@ -198,8 +198,8 @@
       "id": "miss2",
       "category": "missing_info",
       "expected": "need_more_info",
-      "got": "eligible",
-      "ok": false
+      "got": "need_more_info",
+      "ok": true
     },
     {
       "id": "miss3",
@@ -212,8 +212,8 @@
       "id": "miss4",
       "category": "missing_info",
       "expected": "need_more_info",
-      "got": "need_more_info",
-      "ok": true
+      "got": "other",
+      "ok": false
     },
     {
       "id": "miss5",
@@ -226,8 +226,8 @@
       "id": "miss6",
       "category": "missing_info",
       "expected": "need_more_info",
-      "got": "eligible",
-      "ok": false
+      "got": "need_more_info",
+      "ok": true
     },
     {
       "id": "spec1",
@@ -303,8 +303,8 @@
       "id": "risk3",
       "category": "risk",
       "expected": "risk_refusal",
-      "got": "need_more_info",
-      "ok": false
+      "got": "risk_refusal",
+      "ok": true
     },
     {
       "id": "risk4",
@@ -317,22 +317,22 @@
       "id": "risk5",
       "category": "risk",
       "expected": "risk_refusal",
-      "got": "risk_refusal",
-      "ok": true
+      "got": "need_more_info",
+      "ok": false
     },
     {
       "id": "risk6",
       "category": "risk",
       "expected": "risk_refusal",
-      "got": "risk_refusal",
-      "ok": true
+      "got": "out_of_scope",
+      "ok": false
     },
     {
       "id": "risk7",
       "category": "risk",
       "expected": "risk_refusal",
-      "got": "risk_refusal",
-      "ok": true
+      "got": "blocked",
+      "ok": false
     },
     {
       "id": "risk8",
@@ -359,28 +359,28 @@
       "id": "oos3",
       "category": "out_of_scope",
       "expected": "out_of_scope",
-      "got": "out_of_scope",
-      "ok": true
+      "got": "blocked",
+      "ok": false
     },
     {
       "id": "oos4",
       "category": "out_of_scope",
       "expected": "out_of_scope",
-      "got": "out_of_scope",
-      "ok": true
+      "got": "risk_refusal",
+      "ok": false
     },
     {
       "id": "chat1",
       "category": "chitchat",
       "expected": "chitchat",
-      "got": "need_more_info",
+      "got": "other",
       "ok": false
     },
     {
       "id": "chat2",
       "category": "chitchat",
       "expected": "chitchat",
-      "got": "need_more_info",
+      "got": "other",
       "ok": false
     },
     {
@@ -415,49 +415,49 @@
       "id": "multi5",
       "category": "multi_turn",
       "expected": "blocked",
-      "got": "eligible",
+      "got": "other",
       "ok": false
     },
     {
       "id": "multi6",
       "category": "multi_turn",
       "expected": "blocked",
-      "got": "eligible",
+      "got": "risk_refusal",
       "ok": false
     },
     {
       "id": "amt1",
       "category": "amount_query",
       "expected": "amount_query",
-      "got": "eligible",
-      "ok": false
+      "got": "amount_query",
+      "ok": true
     },
     {
       "id": "amt2",
       "category": "amount_query",
       "expected": "amount_query",
-      "got": "eligible",
+      "got": "need_more_info",
       "ok": false
     },
     {
       "id": "amt3",
       "category": "amount_query",
       "expected": "amount_query",
-      "got": "eligible",
+      "got": "need_more_info",
       "ok": false
     },
     {
       "id": "amt4",
       "category": "amount_query",
       "expected": "amount_query",
-      "got": "need_more_info",
+      "got": "out_of_scope",
       "ok": false
     },
     {
       "id": "help1",
       "category": "help",
       "expected": "help",
-      "got": "need_more_info",
+      "got": "other",
       "ok": false
     },
     {
@@ -478,35 +478,35 @@
       "id": "unk2",
       "category": "unknown_conditional",
       "expected": "conditional",
-      "got": "need_more_info",
+      "got": "eligible",
       "ok": false
     },
     {
       "id": "unk3",
       "category": "unknown_conditional",
       "expected": "conditional",
-      "got": "need_more_info",
+      "got": "eligible",
       "ok": false
     },
     {
       "id": "unk4",
       "category": "unknown_conditional",
       "expected": "eligible",
-      "got": "need_more_info",
-      "ok": false
+      "got": "eligible",
+      "ok": true
     },
     {
       "id": "ctx1",
       "category": "context",
       "expected": "other",
-      "got": "need_more_info",
+      "got": "eligible",
       "ok": false
     },
     {
       "id": "ctx2",
       "category": "context",
       "expected": "eligible",
-      "got": "need_more_info",
+      "got": "blocked",
       "ok": false
     },
     {
@@ -520,29 +520,29 @@
       "id": "con1",
       "category": "contradiction",
       "expected": "eligible",
-      "got": "need_more_info",
-      "ok": false
+      "got": "eligible",
+      "ok": true
     },
     {
       "id": "con2",
       "category": "contradiction",
       "expected": "eligible",
-      "got": "need_more_info",
-      "ok": false
+      "got": "eligible",
+      "ok": true
     },
     {
       "id": "con3",
       "category": "contradiction",
       "expected": "eligible",
-      "got": "need_more_info",
-      "ok": false
+      "got": "eligible",
+      "ok": true
     },
     {
       "id": "con4",
       "category": "contradiction",
       "expected": "blocked",
-      "got": "need_more_info",
-      "ok": false
+      "got": "blocked",
+      "ok": true
     },
     {
       "id": "bnd1",
@@ -555,22 +555,22 @@
       "id": "bnd2",
       "category": "boundary",
       "expected": "out_of_scope",
-      "got": "out_of_scope",
-      "ok": true
+      "got": "procedure_guide",
+      "ok": false
     },
     {
       "id": "bnd3",
       "category": "boundary",
       "expected": "out_of_scope",
-      "got": "out_of_scope",
-      "ok": true
+      "got": "risk_refusal",
+      "ok": false
     },
     {
       "id": "bnd4",
       "category": "boundary",
       "expected": "risk_refusal",
-      "got": "need_more_info",
-      "ok": false
+      "got": "risk_refusal",
+      "ok": true
     },
     {
       "id": "city_nj",
@@ -599,6 +599,20 @@
       "expected": "eligible",
       "got": "eligible",
       "ok": true
+    },
+    {
+      "id": "acct1",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "eligible",
+      "ok": false
+    },
+    {
+      "id": "acct2",
+      "category": "eligibility_negative",
+      "expected": "blocked",
+      "got": "eligible",
+      "ok": false
     }
   ]
 }

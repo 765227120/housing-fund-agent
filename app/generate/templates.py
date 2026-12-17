@@ -20,6 +20,7 @@ SLOT_LABELS = {
 
 BLOCKER_TEXT = {
     "loan_unsettled": "名下有未结清的公积金贷款，通常要先结清或按当地中心规定处理。",
+    "account_not_sealed": "账户还在正常缴存、没有封存；退休销户提取通常要求账户处于封存或停缴状态，先让单位或中心办理封存。",
     "account_frozen": "公积金账户被冻结，通常需要先解除冻结。",
     "retirement_not_completed": "退休手续还没有办结，退休销户提取通常要等手续办完。",
 }
@@ -49,6 +50,13 @@ def _resolved_state(item: dict, slots: dict) -> str:
             return "fail"
         if value in {"normal", "sealed"}:
             return "pass"
+        return "unknown"
+    if "封存" in text or "停缴" in text:
+        value = slot_value(slots, "account_status")
+        if value == "sealed":
+            return "pass"
+        if value in {"normal", "frozen"}:
+            return "fail"
         return "unknown"
     return item.get("state", "unknown")
 
@@ -204,13 +212,19 @@ def render_procedure(facts: list[dict], slots: dict, citations: list[Citation]) 
     lines.append("2. 按缴存城市要求准备材料" + ("：" + "、".join(materials) if materials else "，以当地清单为准") + "。")
     lines.append("3. 优先走官方渠道" + ("：" + "、".join(channels[:4]) if channels else "：公积金中心官网、官方 App/小程序或 12329") + "。")
     lines.append("4. 提交后留意审核结果；被退回时按提示补材料或转人工。")
+    time_limits = []
+    for fact in facts:
+        if fact.get("time_limit") and fact["time_limit"] not in time_limits:
+            time_limits.append(fact["time_limit"])
+    if time_limits:
+        lines.append("办理时限：" + "；".join(time_limits[:2]) + "。")
     applicant = slot_value(slots, "applicant")
     channel = slot_value(slots, "channel_pref")
     unit = slot_value(slots, "unit_status")
     if applicant == "agent":
         lines.append("代办通常还需要授权委托或关系证明，具体以当地中心为准。")
     if channel == "cross_province":
-        lines.append("跨省通办是否支持、需要哪些材料，以缴存地和办理地中心为准。")
+        lines.append("异地缴存或转移接续通常走全国住房公积金小程序或两地公积金中心；跨省通办适用情形和材料以缴存地、办理地规定为准。")
     if unit == "dissolved":
         lines.append("单位灭失或账户封存不等于不能提取，按当地中心要求补充材料即可。")
     cite = _citation_line(citations)
@@ -252,7 +266,9 @@ def render_amount_boundary(slots: dict, citations: list[Citation]) -> str:
     city = CITY_DISPLAY.get(slot_value(slots, "city") or "", "当地")
     lines = [
         f"具体能取多少，要看账户余额、结息和{city}的提取规则，我无法查询个人账户，也不能给出准确金额。",
-        "退休销户提取通常是提取账户存储余额并注销账户；建议通过公积金中心官网、官方 App/小程序或 12329 查询余额并试算。",
+        "计算口径（示例）：可提取额 ≈ 账户存储余额 + 应结利息 − 按当地要求需先结清的公积金贷款。",
+        "例如：账户余额 80,000 元、应结利息 1,200 元、无未结清贷款，理论可提取 81,200 元；如果有未结清贷款且当地要求先结清，则先结清后再计算。",
+        "退休销户提取通常提取账户存储余额并注销账户；实际金额以公积金中心系统核定为准。",
         "不要把账号、验证码或密码发给陌生人。",
     ]
     cite = _citation_line(citations)
