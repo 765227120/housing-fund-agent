@@ -26,5 +26,8 @@ review:
 	.venv/bin/python scripts/build_review_queue.py
 	.venv/bin/python scripts/apply_review.py
 
+run-baseline:
+	.venv/bin/python scripts/run_baseline.py --mode stub
+
 smoke:
 	.venv/bin/python scripts/smoke_test.py
