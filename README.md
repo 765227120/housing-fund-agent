@@ -48,7 +48,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```bash
 curl -s http://127.0.0.1:8000/v1/chat \
   -H 'Content-Type: application/json' \
-  -d '{"session_id":"demo-1","message":"我在北京，已经办完退休了，没有贷款，账户正常，能取吗？"}'
+  -d '{"session_id":"demo-1","message":"我在北京，已经办完退休了，没有贷款，账户封存，能取吗？"}'
 ```
 
 返回结构：
@@ -77,7 +77,7 @@ curl -s http://127.0.0.1:8000/v1/chat \
 ```bash
 curl -N http://127.0.0.1:8000/v1/chat/stream \
   -H 'Content-Type: application/json' \
-  -d '{"session_id":"demo-stream","message":"北京，退休了，没贷款，账户正常，能取吗？"}'
+  -d '{"session_id":"demo-stream","message":"北京，退休了，没贷款，账户封存，能取吗？"}'
 ```
 
 其他接口：
