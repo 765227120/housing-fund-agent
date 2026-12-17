@@ -19,10 +19,10 @@
 
 验证信息：
 
-- GitHub Actions：https://github.com/765227120/housing-fund-agent/actions/runs/49835178593 （success）
+- GitHub Actions：https://github.com/765227120/housing-fund-agent/actions/runs/49964585209 （success）
 - GHCR 包页面：https://github.com/765227120/housing-fund-agent/pkgs/container/housing-fund-agent
 - 镜像平台：linux/amd64、linux/arm64
-- tag：`latest`、`sha-6ea8b03`
+- tag：`latest`、`sha-89fb590`
 
 ## 1. 代码仓库
 
