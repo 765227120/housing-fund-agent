@@ -5,7 +5,7 @@
 ```text
 代码仓库：https://gitee.com/a765227120/housing-fund-agent
 制品仓库：ghcr.io/765227120/housing-fund-agent:latest
-技术文档：上传 离退休公积金提取政策咨询智能体_boomTeam_参赛方案_终版.docx
+技术文档：上传 离退休公积金提取政策咨询智能体_boomTeam_参赛方案_含产出_终版.docx
 ```
 
 ## 状态
@@ -15,7 +15,7 @@
 | 代码仓库 | Gitee public，已推送 | https://gitee.com/a765227120/housing-fund-agent |
 | GitHub 镜像 | public，Actions 构建成功 | https://github.com/765227120/housing-fund-agent |
 | 制品仓库 | GHCR public，多架构镜像 | `ghcr.io/765227120/housing-fund-agent:latest` |
-| 技术文档 | DOCX 已生成，待上传 | `../离退休公积金提取政策咨询智能体_boomTeam_参赛方案_终版.docx` |
+| 技术文档 | DOCX 已生成，待上传 | `../离退休公积金提取政策咨询智能体_boomTeam_参赛方案_含产出_终版.docx` |
 
 验证信息：
 
@@ -57,7 +57,7 @@ curl http://127.0.0.1:8000/readyz
 上传：
 
 ```text
-/Users/boom/Desktop/国数竞赛/离退休公积金提取政策咨询智能体_boomTeam_参赛方案_终版.docx
+/Users/boom/Desktop/国数竞赛/离退休公积金提取政策咨询智能体_boomTeam_参赛方案_含产出_终版.docx
 ```
 
 约 185KB，DOCX，低于 50MB。如果平台只收 PDF，用 Word/WPS 另存为 PDF。
